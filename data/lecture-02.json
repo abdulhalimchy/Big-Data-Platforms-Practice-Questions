@@ -1,0 +1,727 @@
+{
+  "lecture": 2,
+  "title": "MapReduce and Apache Spark Basics (RDDs)",
+  "summary": "MapReduce (map, shuffle, reduce, re-execution) and Spark RDDs: partitions, lineage, lazy transformations vs actions, reduceByKey, closures, narrow vs wide dependencies and the DAG scheduler.",
+  "questions": [
+    {
+      "id": "L02-001",
+      "type": "mcq",
+      "topic": "2.1 Google MapReduce - the idea",
+      "question": "Google MapReduce is tailored for which kind of workload?",
+      "explanation": "MapReduce is a scalable batch processing framework; typical job run time is minutes to hours.",
+      "options": [
+        "Batch processing of large data on hundreds to thousands of machines (minutes to hours)",
+        "Interactive queries with millisecond latency",
+        "Small transactions on a single server",
+        "Real-time streaming of single events"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L02-002",
+      "type": "multi",
+      "topic": "2.1 Google MapReduce - the idea",
+      "question": "Which tasks does the MapReduce framework hide from the programmer? (select all)",
+      "explanation": "The programmer only writes Map and Reduce; the framework handles the rest.",
+      "options": [
+        "Parallelization",
+        "Synchronization",
+        "Load balancing",
+        "Fault tolerance",
+        "Writing the Map and Reduce functions"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L02-003",
+      "type": "mcq",
+      "topic": "2.1 Google MapReduce - the idea",
+      "question": "Why is the MapReduce programming model so restricted?",
+      "explanation": "Computers communicate only through the shuffle, which keeps the system scalable and fault tolerant.",
+      "options": [
+        "To make programs shorter",
+        "So it can scale linearly to thousands of computers by allowing communication only in a controlled way",
+        "Because Java does not support other models",
+        "To avoid using disks"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-004",
+      "type": "truefalse",
+      "topic": "2.1 Google MapReduce - the idea",
+      "question": "Apache Hadoop is the open source implementation of MapReduce.",
+      "answer": true,
+      "explanation": "Hadoop (used by Yahoo!, Facebook, Twitter) is the open source MapReduce."
+    },
+    {
+      "id": "L02-005",
+      "type": "mcq",
+      "topic": "2.2 MapReduce and functional programming",
+      "question": "How does MapReduce handle a crashed machine that was running a Map task?",
+      "explanation": "Fault tolerance by re-execution. Inputs are in a fault tolerant distributed file system, so the task can simply run again.",
+      "options": [
+        "The whole job is cancelled",
+        "The task is re-executed on another machine",
+        "The data is restored from a tape backup",
+        "The programmer must restart it manually"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-006",
+      "type": "mcq",
+      "topic": "2.2 MapReduce and functional programming",
+      "question": "Why must Map and Reduce functions be side-effect free?",
+      "explanation": "With side effects you could not safely re-run a failed task, and results could depend on the number of machines.",
+      "options": [
+        "So they compile faster",
+        "So re-executing a task gives the same result, independent of how many machines run it",
+        "Because side effects are not allowed in Java",
+        "To save memory"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-007",
+      "type": "truefalse",
+      "topic": "2.2 MapReduce and functional programming",
+      "question": "The MapReduce framework enforces that your Map and Reduce functions are side-effect free.",
+      "answer": false,
+      "explanation": "It does not enforce it. Programs with side effects have undefined behaviour - you must avoid them yourself."
+    },
+    {
+      "id": "L02-008",
+      "type": "truefalse",
+      "topic": "2.2 MapReduce and functional programming",
+      "question": "Because Map and Reduce are side-effect free, you can debug a MapReduce program on one machine and get the same result as on a cluster.",
+      "answer": true,
+      "explanation": "Side-effect free programs give the same output regardless of the number of computers."
+    },
+    {
+      "id": "L02-009",
+      "type": "short",
+      "topic": "2.2 MapReduce and functional programming",
+      "question": "What is needed for fault tolerance by re-execution in MapReduce?",
+      "answer": "Side-effect free Map and Reduce functions, plus fault tolerant storage of the task inputs (a replicated distributed file system), so a failed task can simply be re-run elsewhere."
+    },
+    {
+      "id": "L02-010",
+      "type": "mcq",
+      "topic": "2.3 Map, reduce and the shuffle",
+      "question": "What does the Map function output?",
+      "explanation": "Map produces (key, value) pairs, which are then grouped by key.",
+      "options": [
+        "One final result value",
+        "A list of (key, value) pairs",
+        "A sorted file",
+        "A list of keys only"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-011",
+      "type": "mcq",
+      "topic": "2.3 Map, reduce and the shuffle",
+      "question": "What does a Reduce call receive as input?",
+      "explanation": "The framework groups map outputs by key and gives each Reduce call (key, list of values).",
+      "options": [
+        "One (key, value) pair",
+        "A key and the list of all values for that key",
+        "All the input data",
+        "A random subset of map outputs"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-012",
+      "type": "mcq",
+      "topic": "2.3 Map, reduce and the shuffle",
+      "question": "How does MapReduce decide which reducer gets which key?",
+      "explanation": "Grouping is done by hashing the key in the Shuffle phase (a custom partitioner can change this).",
+      "options": [
+        "Randomly",
+        "By hashing the key (in the shuffle phase)",
+        "Alphabetically always",
+        "The Master asks the user"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-013",
+      "type": "mcq",
+      "topic": "2.3 Map, reduce and the shuffle",
+      "question": "What is the typical size of an input split fed to a Map task?",
+      "explanation": "Input is split into large blocks of 64-128 MB.",
+      "options": [
+        "4 KB",
+        "1 MB",
+        "64-128 MB",
+        "10 GB"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L02-014",
+      "type": "truefalse",
+      "topic": "2.3 Map, reduce and the shuffle",
+      "question": "Different keys can be reduced in parallel.",
+      "answer": true,
+      "explanation": "Each key is independent, so reducers can work on different keys at the same time."
+    },
+    {
+      "id": "L02-015",
+      "type": "mcq",
+      "topic": "2.3 Map, reduce and the shuffle",
+      "question": "In the MapReduce execution diagram, where are Map outputs (intermediate files) written?",
+      "explanation": "Map output goes to local disk; reducers fetch it with remote reads (the shuffle).",
+      "options": [
+        "Directly to the final output in the distributed file system",
+        "To the local disk of the map worker",
+        "Into the Master's memory",
+        "Into a database"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-016",
+      "type": "mcq",
+      "topic": "2.4 Word count example (classic, learn it!)",
+      "question": "Input \"Hello World Bye World\". What does the shuffle produce for the key World?",
+      "explanation": "The map emits (World,1) twice; the shuffle groups them into (World,(1,1)); the reduce sums to 2.",
+      "options": [
+        "(World, 2)",
+        "(World, (1, 1))",
+        "(World, 1)",
+        "(2, World)"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-017",
+      "type": "numeric",
+      "topic": "2.4 Word count example (classic, learn it!)",
+      "question": "Word count on the input \"Hello Hadoop Goodbye Hadoop Hello World Hello\". What is the final count for \"Hello\"?",
+      "answer": 3.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "explanation": "Map emits (Hello,1) three times; shuffle gives (Hello,(1,1,1)); reduce sums to 3."
+    },
+    {
+      "id": "L02-018",
+      "type": "short",
+      "topic": "2.4 Word count example (classic, learn it!)",
+      "question": "Show the map, shuffle and reduce outputs for word count on the input \"a b a\".",
+      "answer": "Map: (a,1) (b,1) (a,1). Shuffle: (a,(1,1)) (b,(1)). Reduce: (a,2) (b,1)."
+    },
+    {
+      "id": "L02-019",
+      "type": "multi",
+      "topic": "2.5 Why Spark?",
+      "question": "Which MapReduce problems does Spark fix? (select all)",
+      "explanation": "In-memory processing and fast iteration (e.g. machine learning) are the main improvements.",
+      "options": [
+        "Spark keeps data in main memory instead of on disks",
+        "Spark runs iterative algorithms much faster",
+        "Spark removes the need for fault tolerance",
+        "Spark only works on one machine"
+      ],
+      "answer": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L02-020",
+      "type": "mcq",
+      "topic": "2.5 Why Spark?",
+      "question": "Original Spark papers claim speedups of up to:",
+      "explanation": "Up to 100x in RAM, 10x on disk. Independent tests found 2.5-5x for CPU-bound work, and MapReduce could still sort faster on disks.",
+      "options": [
+        "2x",
+        "100x with data in RAM (10x with data on disk)",
+        "1000x always",
+        "No speedup"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-021",
+      "type": "truefalse",
+      "topic": "2.5 Why Spark?",
+      "question": "Independent benchmarks (Shi et al., VLDB 2015) found that MapReduce could still be faster than Spark for sorting with hard disks.",
+      "answer": true,
+      "explanation": "Spark was 2.5-5x faster for CPU-bound workloads, but MapReduce could sort faster on disks."
+    },
+    {
+      "id": "L02-022",
+      "type": "mcq",
+      "topic": "2.5 Why Spark?",
+      "question": "Which programming languages does Spark offer APIs for?",
+      "explanation": "Spark offers distributed collections for Scala, Java, Python (PySpark) and R.",
+      "options": [
+        "Only Java",
+        "Scala, Java, Python and R",
+        "Only Python",
+        "C and C++"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-023",
+      "type": "mcq",
+      "topic": "2.6 Resilient Distributed Datasets (RDDs)",
+      "question": "What is an RDD?",
+      "explanation": "Resilient Distributed Dataset: immutable, split into partitions over many machines, recovered with lineage.",
+      "options": [
+        "An immutable, partitioned, distributed collection that can be rebuilt with lineage",
+        "A relational database table on one server",
+        "A replicated disk array",
+        "A key-value store with transactions"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L02-024",
+      "type": "mcq",
+      "topic": "2.6 Resilient Distributed Datasets (RDDs)",
+      "question": "How does Spark recover a lost RDD partition?",
+      "explanation": "Each partition remembers how to re-compute it from parent RDDs and the operation used.",
+      "options": [
+        "From 3 replicas on disk",
+        "By re-computing it from its parents using its lineage (recipe)",
+        "It cannot; the job fails",
+        "From the driver's memory"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-025",
+      "type": "truefalse",
+      "topic": "2.6 Resilient Distributed Datasets (RDDs)",
+      "question": "RDDs can be modified in place after they are created.",
+      "answer": false,
+      "explanation": "RDDs are immutable. Transformations create new RDDs."
+    },
+    {
+      "id": "L02-026",
+      "type": "mcq",
+      "topic": "2.6 Resilient Distributed Datasets (RDDs)",
+      "question": "How many threads process one RDD partition at a time?",
+      "explanation": "One thread processes one partition; a computer can hold several partitions.",
+      "options": [
+        "One",
+        "Two",
+        "One per CPU core",
+        "All threads in the cluster"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L02-027",
+      "type": "numeric",
+      "topic": "2.6 Resilient Distributed Datasets (RDDs)",
+      "question": "A cluster has 10 machines with 8 cores each. Using the rule \"2-10x as many partitions as cores\", what is the minimum recommended number of partitions?",
+      "answer": 160.0,
+      "tolerance": 0.0,
+      "unit": "partitions",
+      "explanation": "10 x 8 = 80 cores; 2 x 80 = 160 partitions (up to 10 x 80 = 800)."
+    },
+    {
+      "id": "L02-028",
+      "type": "mcq",
+      "topic": "2.6 Resilient Distributed Datasets (RDDs)",
+      "question": "What is the lower limit for the work in one partition according to the slides?",
+      "explanation": "Partitions should take more than ~100 ms so time is not wasted starting and stopping tasks.",
+      "options": [
+        "1 ms",
+        "More than about 100 ms of processing",
+        "10 minutes",
+        "There is no limit"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-029",
+      "type": "multi",
+      "topic": "2.6 Resilient Distributed Datasets (RDDs)",
+      "question": "From which sources can RDDs be created? (select all)",
+      "explanation": "Local data, other RDDs, or (usually with Big Data) files in HDFS, S3, HBase...",
+      "options": [
+        "Local data structures or files",
+        "Other RDDs (via transformations)",
+        "Files in distributed storage such as HDFS or Amazon S3",
+        "Only from SQL databases"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L02-030",
+      "type": "mcq",
+      "topic": "2.7 PySpark word count",
+      "question": "In PySpark, what does sc.textFile(\"kalevala.txt\") create?",
+      "explanation": "textFile creates an RDD with one item per line.",
+      "options": [
+        "An RDD where each line of the file is one item",
+        "An RDD where each word is one item",
+        "A Python list of the file contents",
+        "A DataFrame with one column per word"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L02-031",
+      "type": "mcq",
+      "topic": "2.7 PySpark word count",
+      "question": "Which operation turns an RDD of lines into an RDD of words?",
+      "explanation": "flatMap maps one element to zero or more outputs, so one line becomes many words.",
+      "options": [
+        "map",
+        "flatMap",
+        "reduceByKey",
+        "filter"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-032",
+      "type": "mcq",
+      "topic": "2.7 PySpark word count",
+      "question": "What is the difference between map and flatMap?",
+      "explanation": "Both are transformations; they differ in the number of outputs per input.",
+      "options": [
+        "map gives exactly one output per input; flatMap gives zero, one or many outputs per input",
+        "map is an action, flatMap is a transformation",
+        "flatMap sorts the data, map does not",
+        "There is no difference"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L02-033",
+      "type": "multi",
+      "topic": "2.7 PySpark word count",
+      "question": "What must be true about the function given to reduceByKey? (select all)",
+      "explanation": "Associative and commutative, so Spark can reduce in any order and do local reductions before the shuffle.",
+      "options": [
+        "It must be associative",
+        "It must be commutative",
+        "It must have side effects",
+        "It must return a list"
+      ],
+      "answer": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L02-034",
+      "type": "mcq",
+      "topic": "2.7 PySpark word count",
+      "question": "Why does Spark require associativity and commutativity in reduceByKey?",
+      "explanation": "Local pre-aggregation (like a MapReduce combiner) saves a lot of network bandwidth.",
+      "options": [
+        "To make code shorter",
+        "So partial results can be computed per partition first and only those partial sums are sent over the network",
+        "So data is always sorted",
+        "Because Python requires it"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-035",
+      "type": "short",
+      "topic": "2.7 PySpark word count",
+      "question": "Write the PySpark code for word count starting from sc.textFile(\"kalevala.txt\").",
+      "answer": "lines = sc.textFile(\"kalevala.txt\"); words = lines.flatMap(lambda l: l.split()); pairs = words.map(lambda w: (w, 1)); counts = pairs.reduceByKey(lambda a, b: a + b); counts.take(10)"
+    },
+    {
+      "id": "L02-036",
+      "type": "mcq",
+      "topic": "2.8 Transformations vs. Actions (very important)",
+      "question": "Which of these is an action?",
+      "explanation": "count starts the computation and returns a value. The others are lazy transformations.",
+      "options": [
+        "map",
+        "filter",
+        "reduceByKey",
+        "count"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "L02-037",
+      "type": "multi",
+      "topic": "2.8 Transformations vs. Actions (very important)",
+      "question": "Select all transformations. (select all)",
+      "explanation": "Transformations: map, flatMap, reduceByKey, join (and filter, union, groupByKey...). collect, take and saveAsTextFile are actions.",
+      "options": [
+        "map",
+        "flatMap",
+        "reduceByKey",
+        "collect",
+        "take",
+        "join",
+        "saveAsTextFile"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "id": "L02-038",
+      "type": "multi",
+      "topic": "2.8 Transformations vs. Actions (very important)",
+      "question": "Select all actions. (select all)",
+      "explanation": "reduce, collect, first, countByKey and foreach are actions. groupByKey and distinct are transformations.",
+      "options": [
+        "reduce",
+        "collect",
+        "first",
+        "groupByKey",
+        "countByKey",
+        "distinct",
+        "foreach"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "L02-039",
+      "type": "truefalse",
+      "topic": "2.8 Transformations vs. Actions (very important)",
+      "question": "reduceByKey is an action and reduce is a transformation.",
+      "answer": false,
+      "explanation": "The other way round: reduceByKey is a transformation (returns an RDD), reduce is an action (returns one value)."
+    },
+    {
+      "id": "L02-040",
+      "type": "mcq",
+      "topic": "2.8 Transformations vs. Actions (very important)",
+      "question": "What happens when you call a transformation such as map on an RDD?",
+      "explanation": "Transformations are lazy. Only an action starts processing.",
+      "options": [
+        "The data is processed immediately",
+        "Spark only adds the step to the DAG of dependencies; nothing is computed yet",
+        "The result is written to HDFS",
+        "The driver collects all data"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-041",
+      "type": "short",
+      "topic": "2.8 Transformations vs. Actions (very important)",
+      "question": "Explain lazy evaluation in Spark and why it is useful.",
+      "answer": "Transformations only build a DAG of dependencies; computation starts only when an action is called. This lets the scheduler see the whole plan, pipeline narrow operations into stages and avoid unnecessary work."
+    },
+    {
+      "id": "L02-042",
+      "type": "mcq",
+      "topic": "2.9 RDD operations - more facts",
+      "question": "How are functions sent from the driver to the workers?",
+      "explanation": "There is no shared memory between machines; functions are shipped as closures.",
+      "options": [
+        "As closures (the function plus the data it refers to)",
+        "Through shared memory",
+        "Through a database",
+        "They are not sent; workers already have them"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L02-043",
+      "type": "truefalse",
+      "topic": "2.9 RDD operations - more facts",
+      "question": "If a worker changes a variable from its closure, the driver sees the new value.",
+      "answer": false,
+      "explanation": "Changes made on workers are lost. Communication back to the driver is done through RDDs (and actions)."
+    },
+    {
+      "id": "L02-044",
+      "type": "truefalse",
+      "topic": "2.9 RDD operations - more facts",
+      "question": "Spark SQL was originally built on top of RDDs.",
+      "answer": true,
+      "explanation": "Relational operations can be built on RDDs; Spark SQL was originally built this way."
+    },
+    {
+      "id": "L02-045",
+      "type": "mcq",
+      "topic": "2.9 RDD operations - more facts",
+      "question": "Why do user-defined functions in RDD operations limit optimization?",
+      "explanation": "You always get exactly the operation sequence you wrote; there is no query optimizer for RDDs.",
+      "options": [
+        "Spark cannot look inside arbitrary user code, so it executes exactly the sequence you wrote",
+        "They run on the driver only",
+        "They disable caching",
+        "They force data to disk"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L02-046",
+      "type": "mcq",
+      "topic": "2.10 Lineage, narrow and wide dependencies",
+      "question": "Which operation creates a narrow dependency?",
+      "explanation": "map transforms each partition independently - no network traffic.",
+      "options": [
+        "map",
+        "groupByKey on non-partitioned data",
+        "sortByKey",
+        "join of inputs that are not co-partitioned"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L02-047",
+      "type": "mcq",
+      "topic": "2.10 Lineage, narrow and wide dependencies",
+      "question": "Which operation needs a shuffle (wide dependency)?",
+      "explanation": "Each output partition needs data from all input partitions.",
+      "options": [
+        "filter",
+        "map",
+        "union",
+        "groupByKey on data not partitioned by key"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "L02-048",
+      "type": "truefalse",
+      "topic": "2.10 Lineage, narrow and wide dependencies",
+      "question": "A join of two RDDs that are already co-partitioned can be a narrow dependency.",
+      "answer": true,
+      "explanation": "If both inputs are partitioned the same way, matching keys are already in matching partitions - no shuffle needed."
+    },
+    {
+      "id": "L02-049",
+      "type": "mcq",
+      "topic": "2.10 Lineage, narrow and wide dependencies",
+      "question": "How does the DAG scheduler divide a job into stages?",
+      "explanation": "Pipelined narrow operations form a stage; each shuffle starts a new stage.",
+      "options": [
+        "One stage per transformation",
+        "Narrow operations are pipelined into stages; stage boundaries are at wide dependencies (shuffles)",
+        "One stage per machine",
+        "Randomly"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L02-050",
+      "type": "multi",
+      "topic": "2.10 Lineage, narrow and wide dependencies",
+      "question": "What does the Spark DAG scheduler do? (select all)",
+      "explanation": "The scheduler builds stages, pipelines work, considers partitioning for joins and reuses cached data.",
+      "options": [
+        "Splits the operator graph into stages of tasks",
+        "Pipelines narrow operations",
+        "Chooses join algorithms based on partitioning to avoid shuffles",
+        "Reuses previously cached data",
+        "Rewrites Python UDFs into SQL"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L02-051",
+      "type": "truefalse",
+      "topic": "2.10 Lineage, narrow and wide dependencies",
+      "question": "Shuffles can always be avoided with clever programming.",
+      "answer": false,
+      "explanation": "Some tasks, e.g. sorting the output, always need a shuffle."
+    },
+    {
+      "id": "L02-052",
+      "type": "short",
+      "topic": "2.10 Lineage, narrow and wide dependencies",
+      "question": "What is the difference between a narrow and a wide dependency?",
+      "answer": "Narrow: each output partition depends on one (or a few fixed) input partitions, so it can be pipelined on the same machine with no network traffic. Wide: an output partition needs data from all input partitions, so data must be shuffled over the network."
+    },
+    {
+      "id": "L02-053",
+      "type": "multi",
+      "topic": "2.11 Spark extensions",
+      "question": "Which are Spark extensions/libraries? (select all)",
+      "explanation": "MLlib (machine learning), Spark SQL, Streaming and GraphX. HDFS and Zookeeper are separate systems.",
+      "options": [
+        "MLlib",
+        "Spark SQL",
+        "Spark Streaming / Structured Streaming",
+        "GraphX",
+        "HDFS",
+        "Zookeeper"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L02-054",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Compare MapReduce and Spark: programming model, fault tolerance and performance.",
+      "answer": [
+        "MapReduce: only Map and Reduce, fixed data flow, shuffle between them; data read from and written to disk/HDFS each job.",
+        "Fault tolerance: MapReduce re-executes failed tasks (side-effect free functions + replicated input); Spark recomputes lost partitions using lineage.",
+        "Spark: general DAG of many operations on RDDs (map, filter, join, reduceByKey...), lazy evaluation, APIs for Scala/Java/Python/R.",
+        "Performance: Spark keeps data in memory and is much faster for iterative algorithms (claims up to 100x/10x; independent 2.5-5x CPU-bound), MapReduce may still sort faster on disks.",
+        "Spark adds libraries: SQL, MLlib, Streaming, GraphX."
+      ],
+      "ref": "2.1-2.2 MapReduce, 2.5 Why Spark?, 2.6 RDDs, 2.11 Spark extensions"
+    },
+    {
+      "id": "L02-055",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain transformations, actions, lazy evaluation, narrow and wide dependencies, and how Spark builds stages.",
+      "answer": [
+        "Transformations (map, filter, flatMap, reduceByKey, join) create new RDDs lazily, building a DAG.",
+        "Actions (count, collect, take, reduce, saveAsTextFile) trigger execution.",
+        "Narrow dependencies are pipelined without network; wide dependencies require a shuffle.",
+        "The DAG scheduler cuts the graph into stages at shuffles; each stage has one task per partition run by executors.",
+        "Minimising shuffles is key for performance."
+      ],
+      "ref": "2.8 Transformations vs. Actions, 2.10 Lineage, narrow and wide dependencies"
+    },
+    {
+      "id": "L02-056",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain the MapReduce word count, including the role of the shuffle and why the reduce function allows local pre-aggregation.",
+      "answer": [
+        "Map: each word -> (word, 1).",
+        "Shuffle: group by key using hashing, send all values of a key to one reducer: (word, (1,1,...)).",
+        "Reduce: sum the list -> (word, count).",
+        "Addition is associative and commutative, so partial counts can be computed per partition (combiner / reduceByKey) and only partial sums are sent, saving network bandwidth."
+      ],
+      "ref": "2.3 Map, reduce and the shuffle, 2.4 Word count example, 2.7 PySpark word count"
+    }
+  ]
+}

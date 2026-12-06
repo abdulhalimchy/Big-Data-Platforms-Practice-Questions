@@ -1,0 +1,774 @@
+{
+  "lecture": 1,
+  "title": "Cloud Computing, Hardware Trends and Big Data",
+  "summary": "Why Big Data Platforms exist: the NIST cloud definition, economies of scale, the end of clock-speed growth, Amdahl's law, scaling out, warehouse-scale computing, latency numbers and failures at scale.",
+  "questions": [
+    {
+      "id": "L01-001",
+      "type": "mcq",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "Which organisation published the cloud computing definition (SP 800-145) used in the course?",
+      "explanation": "Peter Mell and Tim Grance wrote the NIST Special Publication 800-145 definition of cloud computing.",
+      "options": [
+        "NIST (US National Institute of Standards and Technology)",
+        "IEEE",
+        "ISO",
+        "W3C"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L01-002",
+      "type": "mcq",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "How many essential characteristics does the NIST cloud definition list?",
+      "explanation": "5 essential characteristics, 3 service models and 4 deployment models.",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "7"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L01-003",
+      "type": "multi",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "Which of these are NIST essential characteristics of cloud computing? (select all)",
+      "explanation": "The five are on-demand self-service, broad network access, resource pooling, rapid elasticity and measured service. Consistency and open source are not part of the definition.",
+      "options": [
+        "On-demand self-service",
+        "Rapid elasticity",
+        "Guaranteed strong consistency",
+        "Measured service",
+        "Resource pooling",
+        "Open source software stack",
+        "Broad network access"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "id": "L01-004",
+      "type": "mcq",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "Gmail used through a web browser is an example of which service model?",
+      "explanation": "You use a ready-made application, so it is Software as a Service.",
+      "options": [
+        "SaaS - Software as a Service",
+        "PaaS - Platform as a Service",
+        "IaaS - Infrastructure as a Service",
+        "A community cloud"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L01-005",
+      "type": "mcq",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "Google App Engine and Heroku, where you upload your own web application code and the platform runs it, are examples of:",
+      "explanation": "PaaS: you deploy your code on a managed platform and do not manage servers.",
+      "options": [
+        "SaaS",
+        "PaaS",
+        "IaaS",
+        "Hybrid cloud"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-006",
+      "type": "mcq",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "Renting virtual machines, storage and networks from Amazon EC2 is:",
+      "explanation": "Infrastructure as a Service: you get raw virtual infrastructure and manage your own OS and software.",
+      "options": [
+        "SaaS",
+        "PaaS",
+        "IaaS",
+        "Private cloud"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L01-007",
+      "type": "multi",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "Which are NIST cloud deployment models? (select all)",
+      "explanation": "The four deployment models are private, community, public and hybrid.",
+      "options": [
+        "Private cloud",
+        "Community cloud",
+        "Federated cloud",
+        "Public cloud",
+        "Hybrid cloud",
+        "Edge cloud"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "L01-008",
+      "type": "truefalse",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "\"Measured service\" means the cloud provider guarantees a minimum performance level.",
+      "answer": false,
+      "explanation": "Measured service means resource usage is measured (metered), so you can pay for what you use."
+    },
+    {
+      "id": "L01-009",
+      "type": "truefalse",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "A community cloud is shared by a group of organisations that have shared needs or concerns.",
+      "answer": true,
+      "explanation": "Community cloud = one infrastructure shared by several organisations with common requirements."
+    },
+    {
+      "id": "L01-010",
+      "type": "short",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "Explain \"rapid elasticity\" in one or two sentences.",
+      "answer": "Resources can be added and released quickly, often automatically, so the capacity follows the demand. To the user it looks like capacity is almost unlimited."
+    },
+    {
+      "id": "L01-011",
+      "type": "short",
+      "topic": "1.1 What is Cloud Computing? The NIST definition",
+      "question": "Give the NIST definition of cloud computing in your own words.",
+      "answer": "Cloud computing is on-demand network access to a shared pool of configurable resources (networks, servers, storage, applications, services) that can be quickly provisioned and released with minimal management effort or provider interaction."
+    },
+    {
+      "id": "L01-012",
+      "type": "mcq",
+      "topic": "1.2 Business drivers of clouds",
+      "question": "What does \"economies of scale\" mean for large data centers?",
+      "explanation": "Bulk hardware purchases, cheaper cooling, electricity and network, and fewer administrators per computer make each server cheaper to run.",
+      "options": [
+        "Large data centers are always faster than small ones",
+        "The cost per server goes down when you operate at very large scale",
+        "Large data centers need more administrators per computer",
+        "Large data centers do not need cooling"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-013",
+      "type": "multi",
+      "topic": "1.2 Business drivers of clouds",
+      "question": "Which cost savings come from very large data centers according to the lecture? (select all)",
+      "explanation": "The slide lists cheaper hardware, cooling, electricity and network capacity, plus fewer administrators per computer. Failures still happen, so fault tolerance is still needed.",
+      "options": [
+        "Cheaper hardware purchases",
+        "Cheaper cooling",
+        "Cheaper electricity",
+        "Fewer administrators per computer",
+        "No need for software fault tolerance",
+        "No hardware failures"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L01-014",
+      "type": "mcq",
+      "topic": "1.2 Business drivers of clouds",
+      "question": "How is Google's data center in Hamina, Finland (the old Summa paper mill) cooled?",
+      "explanation": "Google paid about 40 MEur for the Summa paper mill and cools the data center with Baltic Sea water.",
+      "options": [
+        "With liquid nitrogen",
+        "With sea water from the Baltic Sea",
+        "With air conditioning only",
+        "With water from a lake in Lapland"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-015",
+      "type": "truefalse",
+      "topic": "1.2 Business drivers of clouds",
+      "question": "Clouds achieve reliability mainly by buying very reliable, expensive hardware.",
+      "answer": false,
+      "explanation": "Clouds use unreliable commodity hardware. Reliability comes from replicating hardware components plus a fault tolerant software stack."
+    },
+    {
+      "id": "L01-016",
+      "type": "short",
+      "topic": "1.2 Business drivers of clouds",
+      "question": "How do clouds get reliable service from unreliable commodity hardware?",
+      "answer": "By replicating hardware components (data and services on several machines) and using a fault tolerant software stack that detects failures and recovers automatically."
+    },
+    {
+      "id": "L01-017",
+      "type": "mcq",
+      "topic": "1.3 Cloud computing technologies",
+      "question": "In the lecture's list of cloud technologies, Amazon S3, GFS and HDFS are examples of:",
+      "explanation": "They are scalable (fault tolerant) file/object storage systems.",
+      "options": [
+        "Scalable batch processing",
+        "Scalable file storage",
+        "Scalable web application hosting",
+        "Virtualization of computing"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-018",
+      "type": "multi",
+      "topic": "1.3 Cloud computing technologies",
+      "question": "Which of these are listed as scalable datastores? (select all)",
+      "explanation": "Datastores listed: Dynamo, Cassandra, Riak, Bigtable, HBase, Chubby, Zookeeper. Spark is batch processing; Heroku is web app hosting.",
+      "options": [
+        "Amazon Dynamo",
+        "Apache Cassandra",
+        "Apache Spark",
+        "Google Bigtable",
+        "Apache Zookeeper",
+        "Heroku"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "L01-019",
+      "type": "mcq",
+      "topic": "1.3 Cloud computing technologies",
+      "question": "Apache Spark, Apache Flink and Hadoop MapReduce belong to which category?",
+      "explanation": "They process large data sets in parallel.",
+      "options": [
+        "Virtualization of computing",
+        "Scalable datastores",
+        "Scalable batch processing",
+        "Scalable file storage"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L01-020",
+      "type": "truefalse",
+      "topic": "1.3 Cloud computing technologies",
+      "question": "Kubernetes and OpenStack Compute are listed under virtualization of computing.",
+      "answer": true,
+      "explanation": "The list: Amazon EC2 & EKS, Microsoft Azure, Google Cloud Platform, OpenStack Compute, Kubernetes."
+    },
+    {
+      "id": "L01-021",
+      "type": "mcq",
+      "topic": "1.4 Hardware trends: \"The free lunch is over\"",
+      "question": "What does Moore's law say?",
+      "explanation": "Gordon Moore (Intel, 1965): transistor counts double roughly every 18-24 months.",
+      "options": [
+        "The number of transistors on a chip doubles roughly every 18-24 months",
+        "CPU clock speed doubles every year",
+        "Disk capacity doubles every 6 months",
+        "The price of a CPU halves every year"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L01-022",
+      "type": "truefalse",
+      "topic": "1.4 Hardware trends: \"The free lunch is over\"",
+      "question": "Moore's law says that CPU clock frequency doubles about every two years.",
+      "answer": false,
+      "explanation": "Moore's law is about transistor counts. Clock speeds actually stopped growing around 2005."
+    },
+    {
+      "id": "L01-023",
+      "type": "mcq",
+      "topic": "1.4 Hardware trends: \"The free lunch is over\"",
+      "question": "What does Herb Sutter's \"The free lunch is over\" (2005) mean?",
+      "explanation": "Extra transistors now go into more cores. Single-thread performance grows only slowly, so programs must be parallel.",
+      "options": [
+        "Cloud computing is no longer free",
+        "Clock speeds stopped growing, so programs no longer get faster automatically; software must use parallelism",
+        "Moore's law has completely stopped",
+        "Memory has become more expensive than disks"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-024",
+      "type": "mcq",
+      "topic": "1.4 Hardware trends: \"The free lunch is over\"",
+      "question": "What are the extra transistors on modern chips mainly used for?",
+      "explanation": "Transistor counts still grow, but they are used for more cores.",
+      "options": [
+        "Higher clock speeds",
+        "More CPU cores",
+        "Bigger hard disks",
+        "Fewer instructions per cycle"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-025",
+      "type": "mcq",
+      "topic": "1.4 Hardware trends: \"The free lunch is over\"",
+      "question": "\"Dark silicon\" refers to:",
+      "explanation": "The chip has more transistors than can be powered at the same time - the power wall.",
+      "options": [
+        "Chips built from black silicon",
+        "Parts of a chip that must stay switched off because of power (energy) limits",
+        "Unused data centers",
+        "Chips that fail silently"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-026",
+      "type": "multi",
+      "topic": "1.4 Hardware trends: \"The free lunch is over\"",
+      "question": "Which are mentioned as answers to the power wall? (select all)",
+      "explanation": "The answer is more energy efficient computing: GPUs and ASICs like the TPU. Higher clock speed is exactly what the power wall prevents.",
+      "options": [
+        "GPGPU computing for training neural networks",
+        "Special purpose hardware (ASICs) such as Google TPU",
+        "Raising the clock frequency further",
+        "More energy efficient computing in general",
+        "Removing all caches from CPUs"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "L01-027",
+      "type": "truefalse",
+      "topic": "1.4 Hardware trends: \"The free lunch is over\"",
+      "question": "The Google TPU (Tensor Processing Unit) is a special purpose chip (ASIC) for neural network inference.",
+      "answer": true,
+      "explanation": "The slides mention TPUs for neural network inference as an example of special purpose hardware."
+    },
+    {
+      "id": "L01-028",
+      "type": "short",
+      "topic": "1.4 Hardware trends: \"The free lunch is over\"",
+      "question": "What is the \"power wall\"?",
+      "answer": "Chips are limited by how much power they can use and how much heat can be removed. So clock speeds cannot keep growing and not all transistors can be switched on at the same time (dark silicon)."
+    },
+    {
+      "id": "L01-029",
+      "type": "numeric",
+      "topic": "1.5 Amdahl's Law",
+      "question": "Amdahl's law: 90% of a program can run in parallel (P = 0.9). What is the speedup with N = 10 processors?",
+      "answer": 5.26,
+      "tolerance": 0.02,
+      "unit": "x",
+      "explanation": "Speedup = 1 / ((1 - P) + P/N) = 1 / (0.1 + 0.09) = 1 / 0.19 = 5.26."
+    },
+    {
+      "id": "L01-030",
+      "type": "numeric",
+      "topic": "1.5 Amdahl's Law",
+      "question": "95% of a program is parallel. What is the maximum speedup with an unlimited number of processors?",
+      "answer": 20.0,
+      "tolerance": 0.01,
+      "unit": "x",
+      "explanation": "Maximum speedup = 1 / (1 - P) = 1 / 0.05 = 20."
+    },
+    {
+      "id": "L01-031",
+      "type": "numeric",
+      "topic": "1.5 Amdahl's Law",
+      "question": "75% of a program is parallel. What is the maximum possible speedup?",
+      "answer": 4.0,
+      "tolerance": 0.01,
+      "unit": "x",
+      "explanation": "1 / (1 - 0.75) = 1 / 0.25 = 4."
+    },
+    {
+      "id": "L01-032",
+      "type": "numeric",
+      "topic": "1.5 Amdahl's Law",
+      "question": "50% of a program is parallel (P = 0.5). What is the speedup with N = 2 processors?",
+      "answer": 1.333,
+      "tolerance": 0.02,
+      "unit": "x",
+      "explanation": "1 / (0.5 + 0.5/2) = 1 / 0.75 = 1.33."
+    },
+    {
+      "id": "L01-033",
+      "type": "numeric",
+      "topic": "1.5 Amdahl's Law",
+      "question": "95% of a program is parallel. What is the speedup with N = 100 processors?",
+      "answer": 16.8,
+      "tolerance": 0.02,
+      "unit": "x",
+      "explanation": "1 / (0.05 + 0.95/100) = 1 / 0.0595 = 16.8 - still below the limit of 20."
+    },
+    {
+      "id": "L01-034",
+      "type": "mcq",
+      "topic": "1.5 Amdahl's Law",
+      "question": "In Amdahl's law, what limits the maximum speedup?",
+      "explanation": "Even with infinite processors, speedup <= 1/(1-P). The serial part becomes the bottleneck.",
+      "options": [
+        "The number of processors",
+        "The serial (non-parallel) part of the program",
+        "The clock speed",
+        "The amount of memory"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-035",
+      "type": "truefalse",
+      "topic": "1.5 Amdahl's Law",
+      "question": "With enough processors, any program can reach an arbitrarily large speedup.",
+      "answer": false,
+      "explanation": "Amdahl's law caps the speedup at 1/(1-P). Only a 100% parallel program has no limit."
+    },
+    {
+      "id": "L01-036",
+      "type": "short",
+      "topic": "1.5 Amdahl's Law",
+      "question": "What does Amdahl's law tell us about using thousands of cores?",
+      "answer": "The serial part limits speedup to 1/(1-P). To keep thousands of cores busy, applications must be extremely parallel (almost no serial part)."
+    },
+    {
+      "id": "L01-037",
+      "type": "mcq",
+      "topic": "1.6 Scaling up vs. scaling out",
+      "question": "Big Data Platforms are designed mainly to exploit:",
+      "explanation": "Scaling out with commodity machines is cheaper; software handles the extra complexity.",
+      "options": [
+        "Scaling up (one bigger computer)",
+        "Scaling out (many cheaper computers)",
+        "Faster clock speeds",
+        "Tape storage"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-038",
+      "type": "multi",
+      "topic": "1.6 Scaling up vs. scaling out",
+      "question": "Which are challenges of scaling out? (select all)",
+      "explanation": "The last two are problems of scaling up. Scaling out brings failures and complexity, solved by software fault tolerance and Big Data Platforms.",
+      "options": [
+        "More hardware and network failures because there are many components",
+        "Harder software development (many components, failures, higher latencies)",
+        "Much higher cost per CPU than a high-end server",
+        "You are limited by the largest machine you can buy"
+      ],
+      "answer": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L01-039",
+      "type": "truefalse",
+      "topic": "1.6 Scaling up vs. scaling out",
+      "question": "High-end systems (scaling up) are usually more expensive per CPU, per GB of memory and per disk than commodity machines.",
+      "answer": true,
+      "explanation": "This is the main cost argument for scaling out."
+    },
+    {
+      "id": "L01-040",
+      "type": "short",
+      "topic": "1.6 Scaling up vs. scaling out",
+      "question": "Explain the difference between scaling up and scaling out.",
+      "answer": "Scaling up means buying a more powerful single computer (more cores, memory, disks). Scaling out means splitting the work over many cheaper, less powerful machines. Big Data Platforms scale out."
+    },
+    {
+      "id": "L01-041",
+      "type": "mcq",
+      "topic": "1.7 Warehouse-Scale Computing (WSC)",
+      "question": "What is the motto of the Warehouse-Scale Computer (WSC) book?",
+      "explanation": "At Google scale, the smallest unit of computation is a warehouse full of computers.",
+      "options": [
+        "Treat the datacenter itself as one massive warehouse-scale computer",
+        "Every server should be as reliable as possible",
+        "Scale up before you scale out",
+        "Keep all data on tape"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L01-042",
+      "type": "truefalse",
+      "topic": "1.7 Warehouse-Scale Computing (WSC)",
+      "question": "In the WSC storage hierarchy (server -> rack -> datacenter), moving further away gives more capacity but higher latency and lower bandwidth.",
+      "answer": true,
+      "explanation": "Local DRAM/disk is fastest; rack and cluster level storage is much larger but slower to reach."
+    },
+    {
+      "id": "L01-043",
+      "type": "mcq",
+      "topic": "1.8 Jeff Dean's \"numbers everyone should know\" (LADIS 2009)",
+      "question": "About how long is a main memory reference?",
+      "explanation": "Dean's numbers: main memory reference = 100 ns.",
+      "options": [
+        "0.5 ns",
+        "100 ns",
+        "10 us",
+        "10 ms"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-044",
+      "type": "mcq",
+      "topic": "1.8 Jeff Dean's \"numbers everyone should know\" (LADIS 2009)",
+      "question": "About how long is a hard disk seek?",
+      "explanation": "Disk seek = 10,000,000 ns = 10 ms.",
+      "options": [
+        "100 ns",
+        "0.5 ms",
+        "10 ms",
+        "150 ms"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L01-045",
+      "type": "numeric",
+      "topic": "1.8 Jeff Dean's \"numbers everyone should know\" (LADIS 2009)",
+      "question": "Using Dean's numbers (memory reference 100 ns, disk seek 10 ms), how many times slower is a disk seek than a main memory reference?",
+      "answer": 100000.0,
+      "tolerance": 0.01,
+      "unit": "x",
+      "explanation": "10,000,000 ns / 100 ns = 100,000."
+    },
+    {
+      "id": "L01-046",
+      "type": "mcq",
+      "topic": "1.8 Jeff Dean's \"numbers everyone should know\" (LADIS 2009)",
+      "question": "Which operation is the fastest?",
+      "explanation": "L1 cache 0.5 ns < memory 100 ns < datacenter round trip 0.5 ms < disk seek 10 ms.",
+      "options": [
+        "L1 cache reference",
+        "Main memory reference",
+        "Round trip within the same datacenter",
+        "Disk seek"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L01-047",
+      "type": "truefalse",
+      "topic": "1.8 Jeff Dean's \"numbers everyone should know\" (LADIS 2009)",
+      "question": "A round trip inside the same datacenter (0.5 ms) is faster than one disk seek (10 ms).",
+      "answer": true,
+      "explanation": "So reading from another machine's RAM can be faster than a local disk seek."
+    },
+    {
+      "id": "L01-048",
+      "type": "numeric",
+      "topic": "1.9 Failures are normal at warehouse scale",
+      "question": "A data center has 10,000 servers, each with an MTBF of 30 years. About how many server failures happen per day?",
+      "answer": 0.91,
+      "tolerance": 0.15,
+      "unit": "failures/day",
+      "explanation": "30 years = about 10,950 days. 10,000 / 10,950 = 0.91, so about one failure per day."
+    },
+    {
+      "id": "L01-049",
+      "type": "mcq",
+      "topic": "1.9 Failures are normal at warehouse scale",
+      "question": "According to Jeff Dean (2009), what fraction of disk drives die each year?",
+      "explanation": "1-5% of disk drives die per year; servers crash at least twice (2-4% failure rate).",
+      "options": [
+        "0.01-0.05%",
+        "1-5%",
+        "20-30%",
+        "50%"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-050",
+      "type": "multi",
+      "topic": "1.9 Failures are normal at warehouse scale",
+      "question": "Which are typical events in the first year of a new cluster (\"joys of real hardware\")? (select all)",
+      "explanation": "Real hardware fails constantly: machines, disks, racks, PDUs, routers, network links...",
+      "options": [
+        "About 1000 individual machine failures",
+        "Thousands of hard drive failures",
+        "About 20 rack failures (40-80 machines disappear instantly)",
+        "No network problems at all",
+        "About one PDU failure (500-1000 machines disappear)"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "id": "L01-051",
+      "type": "truefalse",
+      "topic": "1.9 Failures are normal at warehouse scale",
+      "question": "At warehouse scale, failures are so rare that software can ignore them.",
+      "answer": false,
+      "explanation": "At warehouse scale failures are the norm, so fault tolerant software is unavoidable."
+    },
+    {
+      "id": "L01-052",
+      "type": "short",
+      "topic": "1.9 Failures are normal at warehouse scale",
+      "question": "Why is fault tolerant software unavoidable in a warehouse-scale computer?",
+      "answer": "With tens of thousands of machines and disks, something fails every day (e.g. about one server per day even with a 30-year MTBF). The software must detect failures and continue automatically."
+    },
+    {
+      "id": "L01-053",
+      "type": "mcq",
+      "topic": "1.10 Big Data",
+      "question": "According to IDC, about how big is the Global Datasphere in 2026?",
+      "explanation": "About 221 ZB in 2026, growing to about 700 ZB by 2030.",
+      "options": [
+        "2 Exabytes",
+        "22 Zettabytes",
+        "221 Zettabytes",
+        "7000 Zettabytes"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L01-054",
+      "type": "mcq",
+      "topic": "1.10 Big Data",
+      "question": "How much user behaviour data does Netflix collect according to the slides?",
+      "explanation": "Netflix collects around 1 PB/month; Rovio collected about 1 TB/day of game logs.",
+      "options": [
+        "1 GB per month",
+        "1 TB per month",
+        "1 PB per month",
+        "1 ZB per month"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L01-055",
+      "type": "short",
+      "topic": "1.10 Big Data",
+      "question": "Name four sources of big data mentioned in the lecture.",
+      "answer": "For example: video, images, sensor data, biological data, web sites, social media, IoT, generative AI."
+    },
+    {
+      "id": "L01-056",
+      "type": "numeric",
+      "topic": "1.11 Example: why we need disk parallelism",
+      "question": "You search 2 TB of text with one disk reading at 100 MB/s. How many hours does it take? (1 TB = 1,000,000 MB)",
+      "answer": 5.56,
+      "tolerance": 0.03,
+      "unit": "hours",
+      "explanation": "2,000,000 MB / 100 MB/s = 20,000 s = 20,000 / 3600 = 5.56 hours."
+    },
+    {
+      "id": "L01-057",
+      "type": "numeric",
+      "topic": "1.11 Example: why we need disk parallelism",
+      "question": "The same 2 TB search is done with 100 disks in parallel (each 100 MB/s). How many seconds does it take?",
+      "answer": 200.0,
+      "tolerance": 0.02,
+      "unit": "s",
+      "explanation": "20,000 s / 100 = 200 s, less than 4 minutes."
+    },
+    {
+      "id": "L01-058",
+      "type": "mcq",
+      "topic": "1.12 Scalable Big Data Platforms (overview)",
+      "question": "What was Google MapReduce first used for?",
+      "explanation": "MapReduce was created to build the web search index.",
+      "options": [
+        "Sending email",
+        "Computing Google's web search index",
+        "Training neural networks",
+        "Running virtual machines"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L01-059",
+      "type": "mcq",
+      "topic": "1.12 Scalable Big Data Platforms (overview)",
+      "question": "HDFS is the open source clone of which Google system?",
+      "explanation": "HDFS = Hadoop Distributed File System, a clone of GFS.",
+      "options": [
+        "GFS (Google File System)",
+        "Bigtable",
+        "Chubby",
+        "Spanner"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L01-060",
+      "type": "truefalse",
+      "topic": "1.12 Scalable Big Data Platforms (overview)",
+      "question": "Apache Spark is replacing MapReduce as the system of choice for batch processing.",
+      "answer": true,
+      "explanation": "The slides say Spark is the newer framework replacing MapReduce."
+    },
+    {
+      "id": "L01-061",
+      "type": "short",
+      "topic": "1.12 Scalable Big Data Platforms (overview)",
+      "question": "Why do MapReduce and Spark need a distributed file system such as GFS or HDFS?",
+      "answer": "They must read data from many disks in parallel and survive disk/machine failures. A high-performance, fault tolerant distributed file system stores the data replicated over many machines."
+    },
+    {
+      "id": "L01-062",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain why Big Data Platforms use scaling out on commodity hardware. Use hardware trends, Amdahl's law and failures in your answer.",
+      "answer": [
+        "Clock speeds stopped growing (~2005); extra transistors become more cores, so performance must come from parallelism.",
+        "The power wall / dark silicon pushes towards energy efficient and parallel computing.",
+        "Amdahl's law: speedup <= 1/(1-P), so applications must be extremely parallel.",
+        "One large machine (scale up) is very expensive per CPU/memory/disk; many cheap machines (scale out) are cheaper.",
+        "Big data needs disk parallelism (2 TB: 5.5 h on one disk vs < 4 min on 100 disks).",
+        "Scaling out brings many failures (about one server per day in a 10,000 node WSC) and complex software, solved by fault tolerant Big Data Platforms (MapReduce, Spark, HDFS)."
+      ],
+      "ref": "1.4 Hardware trends, 1.5 Amdahl's Law, 1.6 Scaling up vs. scaling out, 1.9 Failures, 1.11 Disk parallelism"
+    },
+    {
+      "id": "L01-063",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain Amdahl's law with the formula and a numeric example, and explain what it means for programming many-core systems.",
+      "answer": [
+        "Speedup(N) = 1 / ((1 - P) + P/N), P = parallel fraction, N = processors.",
+        "Example: P = 0.9, N = 10 -> 5.26; limit with infinite N = 1/(1 - 0.9) = 10.",
+        "The serial part dominates as N grows.",
+        "Programs must be almost completely parallel to use thousands of cores; this motivates parallel programming models like MapReduce and Spark."
+      ],
+      "ref": "1.5 Amdahl's Law"
+    },
+    {
+      "id": "L01-064",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Describe the cloud according to NIST: the essential characteristics, service models and deployment models.",
+      "answer": [
+        "5 characteristics: on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service (each with a short meaning).",
+        "3 service models: SaaS (ready app, Gmail), PaaS (deploy own code, App Engine/Heroku), IaaS (rent VMs/storage, EC2).",
+        "4 deployment models: private, community, public, hybrid."
+      ],
+      "ref": "1.1 What is Cloud Computing? The NIST definition"
+    }
+  ]
+}

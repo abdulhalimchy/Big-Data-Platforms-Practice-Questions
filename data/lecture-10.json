@@ -1,0 +1,662 @@
+{
+  "lecture": 10,
+  "title": "Cloud and Open Source, Cloud Storage Types, S3, Delta Lake, Streaming and the Lambda Architecture",
+  "summary": "Proprietary cloud services and their open source equivalents, the five types of cloud storage, Amazon S3 semantics, Delta Lake and bronze/silver/gold data, streaming frameworks and Kafka, the Lambda architecture, and approximate computing with probabilistic data structures.",
+  "questions": [
+    {
+      "id": "L10-001",
+      "type": "mcq",
+      "topic": "10.1 Cloud and open source",
+      "question": "What is the open source alternative to Amazon EC2 (compute VMs)?",
+      "explanation": "OpenStack Compute provides IaaS virtual machines.",
+      "options": [
+        "OpenStack Compute",
+        "Ceph Object Gateway",
+        "Apache Kafka",
+        "HDFS"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-002",
+      "type": "mcq",
+      "topic": "10.1 Cloud and open source",
+      "question": "What is the open source alternative to Amazon S3 (object storage)?",
+      "explanation": "Ceph Block Device corresponds to Amazon EBS.",
+      "options": [
+        "Ceph Object Gateway / OpenStack Swift",
+        "Ceph Block Device",
+        "Apache Kafka",
+        "OpenStack Compute"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-003",
+      "type": "mcq",
+      "topic": "10.1 Cloud and open source",
+      "question": "What is the open source alternative to Amazon Kinesis (event streaming)?",
+      "explanation": "Kafka is an open source fault tolerant publish/subscribe platform.",
+      "options": [
+        "Apache Kafka",
+        "Apache Spark",
+        "Zookeeper",
+        "HBase"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-004",
+      "type": "mcq",
+      "topic": "10.1 Cloud and open source",
+      "question": "What is the open source alternative to Amazon EBS (network block storage)?",
+      "explanation": "EBS provides virtual disks; Ceph offers block devices.",
+      "options": [
+        "Ceph Block Device",
+        "OpenStack Swift",
+        "HDFS",
+        "Redis"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-005",
+      "type": "truefalse",
+      "topic": "10.1 Cloud and open source",
+      "question": "Amazon sometimes forks open source projects, e.g. OpenSearch as a fork of Elasticsearch/Kibana.",
+      "answer": true,
+      "explanation": "To avoid licence limitations."
+    },
+    {
+      "id": "L10-006",
+      "type": "mcq",
+      "topic": "10.1 Cloud and open source",
+      "question": "What is the Open Compute project?",
+      "explanation": "Including outside air cooling, custom servers and distributed UPSs.",
+      "options": [
+        "Open source data center and server designs (started by Facebook)",
+        "A free cloud for students",
+        "A Linux distribution",
+        "A database"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-007",
+      "type": "truefalse",
+      "topic": "10.1 Cloud and open source",
+      "question": "Successful open source projects often start as clones of proprietary systems.",
+      "answer": true,
+      "explanation": "E.g. HDFS (GFS), Hadoop (MapReduce), HBase (Bigtable), Zookeeper (Chubby)."
+    },
+    {
+      "id": "L10-008",
+      "type": "multi",
+      "topic": "10.2 Google's infrastructure and open source clones",
+      "question": "Match Google systems to open source replacements. Which pairs are correct? (select all)",
+      "explanation": "Spanner -> CockroachDB / Kudu; Dremel -> Impala / Presto / Spark SQL.",
+      "options": [
+        "GFS -> HDFS",
+        "Chubby -> Zookeeper / etcd",
+        "Bigtable -> HBase / Cassandra",
+        "MapReduce -> Hadoop MapReduce / Spark",
+        "Chubby -> HDFS",
+        "GFS -> Redis"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L10-009",
+      "type": "mcq",
+      "topic": "10.2 Google's infrastructure and open source clones",
+      "question": "What is the \"luxury of embarrassing parallelism\" that Google has?",
+      "explanation": "One word processor is sequential; a million users are embarrassingly parallel.",
+      "options": [
+        "Millions of independent users can be served fully in parallel, even if each user's work is sequential",
+        "Google never has failures",
+        "Google's programs have no serial part",
+        "Google uses only GPUs"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-010",
+      "type": "truefalse",
+      "topic": "10.2 Google's infrastructure and open source clones",
+      "question": "Google focuses on automated fault tolerance and multi-tenancy to minimise administrators per computer.",
+      "answer": true,
+      "explanation": "Its SaaS runs on a massively distributed, fault tolerant PaaS infrastructure on commodity hardware."
+    },
+    {
+      "id": "L10-011",
+      "type": "mcq",
+      "topic": "10.3 Types of cloud storage",
+      "question": "Amazon EBS is an example of:",
+      "explanation": "Virtual disks over the network, usually mounted by one client.",
+      "options": [
+        "Object storage",
+        "A network block device",
+        "A POSIX file system",
+        "A WORM distributed file system"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L10-012",
+      "type": "mcq",
+      "topic": "10.3 Types of cloud storage",
+      "question": "NFS and Lustre are examples of:",
+      "explanation": "Shared by many clients but limited by a single metadata server.",
+      "options": [
+        "Object storage",
+        "Network block devices",
+        "POSIX (shared) file systems",
+        "Node local disks"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L10-013",
+      "type": "mcq",
+      "topic": "10.3 Types of cloud storage",
+      "question": "Why are POSIX file systems rarely used in cloud applications?",
+      "explanation": "Shared POSIX semantics are hard to scale.",
+      "options": [
+        "Limited scalability: metadata is handled by a single server",
+        "They are too new",
+        "They cannot store files",
+        "They do not support directories"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-014",
+      "type": "mcq",
+      "topic": "10.3 Types of cloud storage",
+      "question": "GFS and HDFS belong to which storage type?",
+      "explanation": "Not POSIX, for big files and WORM; very scalable there.",
+      "options": [
+        "Object storage",
+        "Distributed write-once-read-many (WORM) file systems",
+        "Network block devices",
+        "POSIX file systems"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L10-015",
+      "type": "multi",
+      "topic": "10.3 Types of cloud storage",
+      "question": "Which are properties of object storage such as Amazon S3? (select all)",
+      "explanation": "Each object can be served by a different server, e.g. chosen by hashing the id.",
+      "options": [
+        "No directory hierarchy - objects live in buckets",
+        "Objects are accessed by a unique id",
+        "Accessed over an HTTP REST API (the S3 API is most common)",
+        "Extremely scalable",
+        "Full POSIX semantics"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L10-016",
+      "type": "truefalse",
+      "topic": "10.3 Types of cloud storage",
+      "question": "Node local disks are a single point of failure even when they use RAID.",
+      "answer": true,
+      "explanation": "If the server fails, the data is unavailable. Local disks suit temporary data and binaries."
+    },
+    {
+      "id": "L10-017",
+      "type": "mcq",
+      "topic": "10.3 Types of cloud storage",
+      "question": "What are two ways to scale beyond a single metadata server in WORM file systems?",
+      "explanation": "HopsFS replaces the NameNode's metadata store with a distributed database.",
+      "options": [
+        "Shard metadata over several metadata servers, or use a distributed database (HopsFS)",
+        "Use RAID 0 and tape",
+        "Use last write wins",
+        "Use bigger blocks only"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-018",
+      "type": "short",
+      "topic": "10.3 Types of cloud storage",
+      "question": "How is object storage different from a file system?",
+      "answer": "Object storage has no directory hierarchy. Objects live in buckets, are accessed by a unique id over an HTTP REST API (e.g. the S3 API), and each object can be served by a different server, which makes it extremely scalable."
+    },
+    {
+      "id": "L10-019",
+      "type": "numeric",
+      "topic": "10.4 Amazon S3",
+      "question": "Amazon S3 is designed for how many \"nines\" of durability per year (99.999999999%)?",
+      "answer": 11.0,
+      "tolerance": 0.0,
+      "unit": "nines",
+      "explanation": "Eleven nines durability; availability is 99.99%."
+    },
+    {
+      "id": "L10-020",
+      "type": "mcq",
+      "topic": "10.4 Amazon S3",
+      "question": "What availability is S3 designed for?",
+      "explanation": "99.99% availability and 99.999999999% durability.",
+      "options": [
+        "99%",
+        "99.9%",
+        "99.99%",
+        "100%"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L10-021",
+      "type": "mcq",
+      "topic": "10.4 Amazon S3",
+      "question": "Since when is S3 strongly consistent (read-after-write)?",
+      "explanation": "But concurrent writes still use last write wins.",
+      "options": [
+        "December 2020",
+        "2006",
+        "2015",
+        "It is not"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-022",
+      "type": "mcq",
+      "topic": "10.4 Amazon S3",
+      "question": "Why is S3 still considered essentially an AP design?",
+      "explanation": "Use S3 as AP storage with a write-once-read-many pattern.",
+      "options": [
+        "Concurrent writes use last write wins by timestamp; there is no locking and no multi-key transactions",
+        "It loses data often",
+        "It has no replication",
+        "It is a single server"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-023",
+      "type": "truefalse",
+      "topic": "10.4 Amazon S3",
+      "question": "By default S3 stores each object in at least two remote datacenters.",
+      "answer": true,
+      "explanation": "It is geographically replicated."
+    },
+    {
+      "id": "L10-024",
+      "type": "short",
+      "topic": "10.4 Amazon S3",
+      "question": "Why should you use Amazon S3 with a write-once-read-many pattern?",
+      "answer": "S3 has no locking and no multi-key transactions; concurrent writes to the same object are resolved by last write wins. Writing each object only once avoids lost updates."
+    },
+    {
+      "id": "L10-025",
+      "type": "mcq",
+      "topic": "10.5 Data warehouse and Delta Lake",
+      "question": "What does the \"bronze\" layer of a data warehouse contain?",
+      "explanation": "Silver = cleaned/augmented, gold = business aggregates and ML features.",
+      "options": [
+        "Raw ingested data, including history",
+        "Filtered and cleaned data",
+        "Business aggregates",
+        "ML models"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-026",
+      "type": "mcq",
+      "topic": "10.5 Data warehouse and Delta Lake",
+      "question": "Why keep the raw historical (bronze) data?",
+      "explanation": "Recompute silver and gold layers after fixing the code.",
+      "options": [
+        "To fix bugs in cleaning or aggregation later by recomputing",
+        "Because deleting is illegal",
+        "To save space",
+        "Because S3 cannot delete"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-027",
+      "type": "multi",
+      "topic": "10.5 Data warehouse and Delta Lake",
+      "question": "Which statements about Delta Lake are true? (select all)",
+      "explanation": "Databricks' commercial version provides the external locking (a database).",
+      "options": [
+        "It provides ACID transactions for tables on object storage and HDFS",
+        "It integrates with streaming (minimum latency several seconds)",
+        "It supports GDPR data removal and audit logs",
+        "With S3, concurrent writes from several Spark drivers can lose data without an external locking service",
+        "It requires Paxos inside S3"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L10-028",
+      "type": "mcq",
+      "topic": "10.5 Data warehouse and Delta Lake",
+      "question": "What does the \"gold\" layer contain?",
+      "explanation": "Bronze -> silver -> gold.",
+      "options": [
+        "Business-level aggregates and ML features",
+        "Raw data",
+        "Deleted records",
+        "Commit logs"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-029",
+      "type": "short",
+      "topic": "10.5 Data warehouse and Delta Lake",
+      "question": "What are the bronze, silver and gold layers of a data warehouse?",
+      "answer": "Bronze: raw ingested data with history. Silver: filtered, cleaned and augmented data. Gold: business-level aggregates and ML features."
+    },
+    {
+      "id": "L10-030",
+      "type": "multi",
+      "topic": "10.6 Stream processing and Kafka",
+      "question": "Which are fault tolerant stream processing frameworks mentioned in the lecture? (select all)",
+      "explanation": "Apache Beam is a programming framework for batch + streaming with runners for Dataflow, Spark, Flink...",
+      "options": [
+        "Spark Structured Streaming",
+        "Apache Flink",
+        "Google Cloud Dataflow",
+        "Azure Stream Analytics",
+        "Apache Hive"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L10-031",
+      "type": "mcq",
+      "topic": "10.6 Stream processing and Kafka",
+      "question": "What does streaming need as input infrastructure?",
+      "explanation": "Kafka, Amazon Kinesis, Azure Event Hub.",
+      "options": [
+        "A fault tolerant publish/subscribe messaging system such as Apache Kafka",
+        "A POSIX file system",
+        "RAID 0",
+        "A relational database only"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-032",
+      "type": "mcq",
+      "topic": "10.6 Stream processing and Kafka",
+      "question": "How does Kafka avoid the single-leader bottleneck of Paxos/Zab-like systems?",
+      "explanation": "Many leaders spread the load. Sharded databases (Kudu, CockroachDB, Spanner) use the same idea.",
+      "options": [
+        "A topic is split into many partitions, each with its own leader",
+        "It has no replication",
+        "All writes go to Zookeeper",
+        "It uses last write wins"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-033",
+      "type": "truefalse",
+      "topic": "10.6 Stream processing and Kafka",
+      "question": "Having many partition leaders also solves the problem of global transactions across partitions.",
+      "answer": false,
+      "explanation": "Sharding with many leaders scales single-partition operations, but does not solve global transactions."
+    },
+    {
+      "id": "L10-034",
+      "type": "mcq",
+      "topic": "10.6 Stream processing and Kafka",
+      "question": "What does Kafka use to store slowly changing configuration data (since 3.5.0 also KRaft)?",
+      "explanation": "Like etcd in Kubernetes.",
+      "options": [
+        "Zookeeper",
+        "HDFS",
+        "S3",
+        "Redis"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-035",
+      "type": "short",
+      "topic": "10.6 Stream processing and Kafka",
+      "question": "How does Apache Kafka scale writes despite using a leader-based replication protocol?",
+      "answer": "Each topic is split into many partitions, and every partition has its own leader, so the write load is spread over many leaders instead of one."
+    },
+    {
+      "id": "L10-036",
+      "type": "mcq",
+      "topic": "10.7 The Lambda architecture",
+      "question": "What does the Lambda architecture combine?",
+      "explanation": "Low latency now and \"eventual accuracy\" later.",
+      "options": [
+        "Exact high-latency batch processing and approximate low-latency stream processing",
+        "Two relational databases",
+        "RAID 5 and RAID 6",
+        "Paxos and 2PC"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-037",
+      "type": "mcq",
+      "topic": "10.7 The Lambda architecture",
+      "question": "In the Lambda architecture, which layer keeps the master dataset and computes exact results?",
+      "explanation": "The batch layer is exact and CP.",
+      "options": [
+        "Batch layer",
+        "Speed layer",
+        "Serving layer",
+        "Cache layer"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-038",
+      "type": "mcq",
+      "topic": "10.7 The Lambda architecture",
+      "question": "What does the speed layer do?",
+      "explanation": "Its approximations are later overwritten by exact batch results.",
+      "options": [
+        "Computes approximate, low-latency results for recent data not yet processed by the batch layer",
+        "Stores the master dataset",
+        "Replaces the batch layer",
+        "Only serves queries"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-039",
+      "type": "mcq",
+      "topic": "10.7 The Lambda architecture",
+      "question": "Batch processing processes each item ___, while Apache Storm processes each item ___.",
+      "explanation": "Batch has excellent fault tolerance; Storm has minimal fault tolerance with tens of ms latency.",
+      "options": [
+        "exactly once (CP); at least once (AP)",
+        "at least once; exactly once",
+        "never; always",
+        "twice; once"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-040",
+      "type": "truefalse",
+      "topic": "10.7 The Lambda architecture",
+      "question": "The Lambda architecture is a combination of AP and CP processing.",
+      "answer": true,
+      "explanation": "Speed layer AP, batch layer CP."
+    },
+    {
+      "id": "L10-041",
+      "type": "multi",
+      "topic": "10.7 The Lambda architecture",
+      "question": "Which are the three layers of the Lambda architecture? (select all)",
+      "explanation": "The serving layer answers queries from batch and real-time views.",
+      "options": [
+        "Batch layer",
+        "Speed layer",
+        "Serving layer",
+        "Shuffle layer"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L10-042",
+      "type": "short",
+      "topic": "10.7 The Lambda architecture",
+      "question": "What are the three layers of the Lambda architecture?",
+      "answer": "Batch layer (exact, high latency, master dataset, CP), speed layer (approximate, low latency, recent data, AP) and serving layer (serves batch and real-time views to queries)."
+    },
+    {
+      "id": "L10-043",
+      "type": "mcq",
+      "topic": "10.8 Approximation with probabilistic data structures",
+      "question": "Which Spark function approximates distinct().count()?",
+      "explanation": "It reduces shuffled data and speeds up queries.",
+      "options": [
+        "approx_count_distinct() using HyperLogLog++",
+        "countByKey()",
+        "reduceByKey()",
+        "bloomFilter()"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-044",
+      "type": "multi",
+      "topic": "10.8 Approximation with probabilistic data structures",
+      "question": "Which approximate techniques does Spark offer? (select all)",
+      "explanation": "All listed except the last.",
+      "options": [
+        "Approximate quantiles",
+        "Frequent items",
+        "Count-min sketch",
+        "Bloom filters",
+        "Stratified sampling",
+        "Exact global sort without shuffle"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "L10-045",
+      "type": "mcq",
+      "topic": "10.8 Approximation with probabilistic data structures",
+      "question": "What does Algebird require for combining sketches incrementally?",
+      "explanation": "Data is split into batches, summarised into sketches, then combined.",
+      "options": [
+        "An associative combine operation (Algebird calls these types monoids)",
+        "Vector clocks",
+        "A CP database",
+        "Two-phase commit"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L10-046",
+      "type": "truefalse",
+      "topic": "10.8 Approximation with probabilistic data structures",
+      "question": "Probabilistic data structures make it possible to compute some statistics fully incrementally without keeping all the data.",
+      "answer": true,
+      "explanation": "E.g. distinct visitor counts with HyperLogLog sketches."
+    },
+    {
+      "id": "L10-047",
+      "type": "short",
+      "topic": "10.8 Approximation with probabilistic data structures",
+      "question": "Why are approximate (probabilistic) answers useful for statistics like the number of distinct visitors?",
+      "answer": "Exact answers need all the data and recomputation when new data arrives. Sketches like HyperLogLog are small, can be built in parallel and combined incrementally, so answers are fast with a small, known error."
+    },
+    {
+      "id": "L10-048",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Describe the five types of cloud storage with examples and properties.",
+      "answer": [
+        "Node local disks: temporary data/binaries, fast, over-provisioned, server is SPOF.",
+        "Network block devices (Amazon EBS, Ceph block; DRBD, iSCSI SAN): virtual disks, RAID-1-like durability, one client per device, efficient space use.",
+        "POSIX file systems (NFS, Lustre): shared, single metadata server -> limited scalability.",
+        "Distributed WORM file systems (GFS, HDFS): non-POSIX, big files, very scalable; metadata sharding or HopsFS.",
+        "Object storage (S3, Swift, Ceph): buckets, unique ids, REST API, extremely scalable."
+      ],
+      "ref": "10.3 Types of cloud storage"
+    },
+    {
+      "id": "L10-049",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain the Lambda architecture and why it combines CP and AP processing.",
+      "answer": [
+        "Batch layer: exact, high latency (minutes-hours), exactly-once, CP, master dataset.",
+        "Speed layer: approximate, low latency (tens of ms, e.g. Storm), at-least-once, AP, covers recent data.",
+        "Serving layer: answers queries from both views.",
+        "Approximations overwritten by batch results -> eventual accuracy.",
+        "Newer fault tolerant streaming frameworks (Flink, Structured Streaming) reduce the need for Lambda."
+      ],
+      "ref": "10.7 The Lambda architecture"
+    },
+    {
+      "id": "L10-050",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain Amazon S3's guarantees and how Delta Lake builds a data warehouse on object storage.",
+      "answer": [
+        "S3: geo-replicated (>= 2 datacenters), 11 nines durability, 99.99% availability, strongly consistent since Dec 2020.",
+        "Concurrent writes LWW, no locking or multi-key transactions -> AP; use as WORM.",
+        "Delta Lake: ACID tables on S3/Azure/ADLS/HDFS, streaming integration, partition management, GDPR deletes, audit logs.",
+        "Bronze (raw + history), silver (cleaned), gold (aggregates/ML features); keep raw data to recompute after bugs.",
+        "On S3, concurrent writers need external locking (Databricks)."
+      ],
+      "ref": "10.4 Amazon S3, 10.5 Delta Lake"
+    },
+    {
+      "id": "L10-051",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Map the major proprietary cloud and Google systems to their open source equivalents.",
+      "answer": [
+        "EC2 -> OpenStack Compute; EBS -> Ceph Block; S3 -> Ceph Object Gateway / Swift; Kinesis -> Kafka; EMR -> Hadoop/Spark.",
+        "GFS -> HDFS; MapReduce -> Hadoop/Spark; Bigtable -> HBase/Cassandra; Chubby -> Zookeeper/etcd; Spanner -> CockroachDB/Kudu; Dremel -> Impala/Presto/Spark SQL.",
+        "Open source often starts as clones; Amazon also forks (OpenSearch); Open Compute for hardware."
+      ],
+      "ref": "10.1 Cloud and open source, 10.2 Google's infrastructure"
+    }
+  ]
+}

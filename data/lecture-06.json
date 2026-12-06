@@ -1,0 +1,765 @@
+{
+  "lecture": 6,
+  "title": "Distributed Systems Theory: ACID, CAP, Two-Phase Commit, FLP, Paxos, Zookeeper, Raft",
+  "summary": "ACID vs CAP, the CAP theorem with CA/CP/AP examples and trade-offs, two-phase commit and why it blocks, the FLP impossibility result, Paxos (2f+1), and coordination services Chubby, Zookeeper and Raft/etcd.",
+  "questions": [
+    {
+      "id": "L06-001",
+      "type": "mcq",
+      "topic": "6.1 ACID (traditional centralized databases)",
+      "question": "What does the \"A\" in ACID mean?",
+      "explanation": "If one part of a transaction fails, the whole transaction fails and the database is unchanged.",
+      "options": [
+        "Atomicity - all or nothing",
+        "Availability - every request gets a response",
+        "Accuracy - results are always correct",
+        "Asynchrony - no shared clock"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-002",
+      "type": "mcq",
+      "topic": "6.1 ACID (traditional centralized databases)",
+      "question": "What does ACID consistency mean?",
+      "explanation": "Option 2 is CAP consistency, which is a different concept.",
+      "options": [
+        "Every transaction moves the database from one consistent state to another",
+        "All nodes see the same data at the same time",
+        "Every request receives a response",
+        "The system tolerates message loss"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-003",
+      "type": "multi",
+      "topic": "6.1 ACID (traditional centralized databases)",
+      "question": "Match ACID: which statements are correct? (select all)",
+      "explanation": "Durability does not specify how it is achieved; it only promises committed data stays.",
+      "options": [
+        "Isolation: transactions do not interfere with each other",
+        "Durability: once committed, a transaction stays committed",
+        "Durability: data is replicated to 3 datacenters",
+        "Atomicity: all or nothing"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "L06-004",
+      "type": "truefalse",
+      "topic": "6.1 ACID (traditional centralized databases)",
+      "question": "\"Consistency\" means the same thing in ACID and in the CAP theorem.",
+      "answer": false,
+      "explanation": "ACID: a transaction keeps the database valid. CAP: all nodes have a consistent view of the data."
+    },
+    {
+      "id": "L06-005",
+      "type": "mcq",
+      "topic": "6.2 CAP properties (Eric Brewer)",
+      "question": "In CAP, what does \"Partition tolerance\" mean?",
+      "explanation": "A network partition splits nodes into groups that cannot communicate.",
+      "options": [
+        "The system keeps working despite arbitrary message loss (network splits)",
+        "Data is partitioned into shards",
+        "The disk has several partitions",
+        "The system can split a job into tasks"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-006",
+      "type": "mcq",
+      "topic": "6.2 CAP properties (Eric Brewer)",
+      "question": "In CAP, what does \"Availability\" mean?",
+      "explanation": "Availability is about always answering.",
+      "options": [
+        "Every request eventually receives a response (success or failure)",
+        "The system never fails",
+        "Data is stored in 3 replicas",
+        "Response time is under 10 ms"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-007",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "Who proved Brewer's CAP conjecture as a theorem (2002)?",
+      "explanation": "Brewer stated it at PODC 2000; Gilbert and Lynch proved it in 2002.",
+      "options": [
+        "Gilbert and Lynch",
+        "Fischer, Lynch and Paterson",
+        "Leslie Lamport",
+        "Dean and Ghemawat"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-008",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "What does the CAP theorem say?",
+      "explanation": "You have to give up one of the three properties.",
+      "options": [
+        "A distributed system cannot be consistent, available and partition tolerant at the same time",
+        "Every distributed system is consistent",
+        "Consensus is impossible with one failure",
+        "2f + 1 servers tolerate f failures"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-009",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "A CA system (consistent and available, not partition tolerant) is essentially:",
+      "explanation": "Examples: single-site databases, LDAP, NFS, Svn, the HDFS NameNode.",
+      "options": [
+        "A non-distributed, centralized system",
+        "A peer-to-peer system",
+        "An eventually consistent store",
+        "A Paxos cluster"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-010",
+      "type": "multi",
+      "topic": "6.3 The CAP theorem",
+      "question": "Which systems are CP? (select all)",
+      "explanation": "Bigtable, HBase, Chubby and Zookeeper are CP. Dynamo and DNS are AP.",
+      "options": [
+        "Google Bigtable",
+        "Apache HBase",
+        "Apache Zookeeper",
+        "Google Chubby",
+        "Amazon Dynamo",
+        "DNS"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L06-011",
+      "type": "multi",
+      "topic": "6.3 The CAP theorem",
+      "question": "Which systems are AP? (select all)",
+      "explanation": "AP: web caching, DNS, Git, AFS/Coda, Dynamo, Cassandra. HBase is CP; the NameNode is CA.",
+      "options": [
+        "DNS",
+        "Web caching",
+        "Git",
+        "Apache Cassandra",
+        "Apache HBase",
+        "HDFS NameNode"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L06-012",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "Which category is Git (distributed version control)?",
+      "explanation": "You can commit while disconnected and merge conflicts later.",
+      "options": [
+        "CA",
+        "CP",
+        "AP",
+        "None of them"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L06-013",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "Which category is Svn (centralized version control)?",
+      "explanation": "Centralized version control is a single-site system.",
+      "options": [
+        "CA",
+        "CP",
+        "AP",
+        "BASE"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-014",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "Which category is the HDFS NameNode?",
+      "explanation": "It is a single centralized server.",
+      "options": [
+        "CA",
+        "CP",
+        "AP",
+        "None"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-015",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "What do CP systems typically use to stay consistent during failures?",
+      "explanation": "Cache expiry, leases and merging are AP techniques.",
+      "options": [
+        "A master copy with pessimistic locking, or majority (quorum) algorithms such as Paxos",
+        "Cache expiry times",
+        "Last write wins",
+        "Application specific merge code"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-016",
+      "type": "multi",
+      "topic": "6.3 The CAP theorem",
+      "question": "Which are typical properties of AP systems? (select all)",
+      "explanation": "AP is hard to program against: there is no single algorithm to merge inconsistent updates.",
+      "options": [
+        "Extremely good scalability",
+        "Low latency updates (update the closest copy)",
+        "Users may see inconsistent data after a partition",
+        "Application-specific merge code is needed",
+        "Easiest to program against"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L06-017",
+      "type": "multi",
+      "topic": "6.3 The CAP theorem",
+      "question": "Which are typical properties of CP systems? (select all)",
+      "explanation": "CP gives consistency in a scalable way but sacrifices update availability.",
+      "options": [
+        "High latency of updates",
+        "Available if a majority is connected (quorum algorithms)",
+        "Users see unavailability for updates after a partition",
+        "Inconsistent reads after partitions"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L06-018",
+      "type": "truefalse",
+      "topic": "6.3 The CAP theorem",
+      "question": "CA systems are the easiest to implement but have limited scalability.",
+      "answer": true,
+      "explanation": "They are centralized, so fine for low load."
+    },
+    {
+      "id": "L06-019",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "How does the Amazon shopping basket merge conflicting versions?",
+      "explanation": "The basket is AP; inconsistencies are resolved at order confirmation.",
+      "options": [
+        "It takes the union of the baskets",
+        "Last write wins",
+        "It asks a Paxos leader",
+        "It deletes both baskets"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-020",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "In the Amazon web store example, which parts are CP?",
+      "explanation": "The basket is AP; billing and inventory need consistency.",
+      "options": [
+        "Billing and master inventory",
+        "The shopping basket",
+        "The product images cache",
+        "Product reviews"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-021",
+      "type": "mcq",
+      "topic": "6.3 The CAP theorem",
+      "question": "In Gmail, which operation is CP?",
+      "explanation": "Sending must either happen or not, and the user must be told. Marking read is AP (union of read messages).",
+      "options": [
+        "Sending an email",
+        "Marking a message as read",
+        "Displaying the inbox cache",
+        "Searching old mail"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-022",
+      "type": "truefalse",
+      "topic": "6.3 The CAP theorem",
+      "question": "The latency of a CP operation can sometimes be hidden behind another slow step, such as emailing the user.",
+      "answer": true,
+      "explanation": "Amazon confirms orders by email, hiding the CP billing latency."
+    },
+    {
+      "id": "L06-023",
+      "type": "short",
+      "topic": "6.3 The CAP theorem",
+      "question": "Why is much of the Internet (DNS, web caching) AP?",
+      "answer": "AP is simple to scale (cache with a timeout), gives low latency and high availability, and works well for data that rarely changes. Slightly stale data is acceptable for these uses."
+    },
+    {
+      "id": "L06-024",
+      "type": "short",
+      "topic": "6.3 The CAP theorem",
+      "question": "Describe how a Hadoop-based web application combines CA, CP and AP components.",
+      "answer": "The HDFS NameNode is CA (centralized), HBase is CP (no changes during a partition, uses Zookeeper) and an optional web cache is AP to reduce load."
+    },
+    {
+      "id": "L06-025",
+      "type": "short",
+      "topic": "6.3 The CAP theorem",
+      "question": "State the CAP theorem.",
+      "answer": "A distributed system cannot be Consistent (all nodes see the same data), Available (every request gets a response) and Partition tolerant (works despite message loss) at the same time. Brewer conjectured it in 2000; Gilbert and Lynch proved it in 2002."
+    },
+    {
+      "id": "L06-026",
+      "type": "short",
+      "topic": "6.3 The CAP theorem",
+      "question": "Give one example each of a CA, a CP and an AP system.",
+      "answer": "CA: a single-site database or the HDFS NameNode. CP: HBase, Bigtable, Zookeeper or Chubby. AP: DNS, web caching, Git, Dynamo or Cassandra."
+    },
+    {
+      "id": "L06-027",
+      "type": "mcq",
+      "topic": "6.4 Two-phase commit (2PC)",
+      "question": "What are the two phases of two-phase commit?",
+      "explanation": "The coordinator first asks cohorts to vote, then commits only if all voted yes.",
+      "options": [
+        "Voting (prepare) phase and completion (commit/rollback) phase",
+        "Map and reduce phases",
+        "Read and write phases",
+        "Election and broadcast phases"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-028",
+      "type": "mcq",
+      "topic": "6.4 Two-phase commit (2PC)",
+      "question": "What happens in 2PC if a cohort crashes?",
+      "explanation": "Cohort crashes are handled; the coordinator crash is the problem.",
+      "options": [
+        "Its transaction is automatically rolled back",
+        "The whole system blocks forever",
+        "The coordinator commits anyway",
+        "Data is lost"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-029",
+      "type": "mcq",
+      "topic": "6.4 Two-phase commit (2PC)",
+      "question": "Why is 2PC not fault tolerant?",
+      "explanation": "Cohorts do not know whether to commit or roll back.",
+      "options": [
+        "If the coordinator crashes permanently during the completion phase, cohorts can be blocked forever",
+        "It needs 2f + 1 servers",
+        "It uses vector clocks",
+        "It cannot roll back"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-030",
+      "type": "truefalse",
+      "topic": "6.4 Two-phase commit (2PC)",
+      "question": "In 2PC, the transaction commits only if all cohorts vote yes.",
+      "answer": true,
+      "explanation": "Any no vote leads to rollback."
+    },
+    {
+      "id": "L06-031",
+      "type": "short",
+      "topic": "6.4 Two-phase commit (2PC)",
+      "question": "Describe two-phase commit and its main weakness.",
+      "answer": "A coordinator asks all cohorts to prepare and vote (phase 1); if all vote yes it tells them to commit, otherwise to roll back (phase 2). If the coordinator crashes permanently during phase 2, cohorts may block forever, so 2PC is not fault tolerant."
+    },
+    {
+      "id": "L06-032",
+      "type": "mcq",
+      "topic": "6.5 Asynchronous consensus and the FLP theorem",
+      "question": "What does the FLP theorem (Fischer, Lynch, Paterson 1985) state?",
+      "explanation": "Asynchronous consensus with one faulty process is impossible.",
+      "options": [
+        "No algorithm can always solve consensus in an asynchronous system if even one process may fail",
+        "Consensus needs 3f + 1 servers",
+        "CAP cannot be achieved",
+        "Two-phase commit always terminates"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-033",
+      "type": "mcq",
+      "topic": "6.5 Asynchronous consensus and the FLP theorem",
+      "question": "What is the key intuition behind FLP?",
+      "explanation": "The protocol cannot know whether to keep waiting.",
+      "options": [
+        "In an asynchronous system you cannot tell a failed process from a slow one",
+        "Messages are always lost",
+        "Clocks are perfectly synchronized",
+        "Processes lie about their votes"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-034",
+      "type": "multi",
+      "topic": "6.5 Asynchronous consensus and the FLP theorem",
+      "question": "Which assumptions does the FLP consensus problem make? (select all)",
+      "explanation": "Crash (halting) failures only, reliable but unbounded-delay network.",
+      "options": [
+        "Messages may be delayed without an upper bound, but are eventually delivered",
+        "No common clock",
+        "At most one process can fail by halting",
+        "The decision must be one of the initial votes",
+        "Processes can send false messages (Byzantine)"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L06-035",
+      "type": "truefalse",
+      "topic": "6.5 Asynchronous consensus and the FLP theorem",
+      "question": "Consensus becomes solvable if there is an upper bound on message delay.",
+      "answer": true,
+      "explanation": "Then a timeout can reliably detect failed processes."
+    },
+    {
+      "id": "L06-036",
+      "type": "truefalse",
+      "topic": "6.5 Asynchronous consensus and the FLP theorem",
+      "question": "Because of FLP, practical consensus algorithms like Paxos are useless.",
+      "answer": false,
+      "explanation": "Non-terminating runs are extremely unlikely, so practical algorithms reach consensus quickly with very high probability."
+    },
+    {
+      "id": "L06-037",
+      "type": "short",
+      "topic": "6.5 Asynchronous consensus and the FLP theorem",
+      "question": "What is the key intuition of the FLP impossibility result?",
+      "answer": "In an asynchronous system with no bound on message delay, a crashed process cannot be distinguished from a slow one. So any fault tolerant consensus protocol has runs where it waits forever or never decides."
+    },
+    {
+      "id": "L06-038",
+      "type": "numeric",
+      "topic": "6.6 Paxos",
+      "question": "How many Paxos servers are needed to tolerate f = 2 concurrent failures?",
+      "answer": 5.0,
+      "tolerance": 0.0,
+      "unit": "servers",
+      "explanation": "2f + 1 = 5."
+    },
+    {
+      "id": "L06-039",
+      "type": "numeric",
+      "topic": "6.6 Paxos",
+      "question": "How many Paxos servers are needed to tolerate f = 3 concurrent failures?",
+      "answer": 7.0,
+      "tolerance": 0.0,
+      "unit": "servers",
+      "explanation": "2f + 1 = 7."
+    },
+    {
+      "id": "L06-040",
+      "type": "numeric",
+      "topic": "6.6 Paxos",
+      "question": "A Paxos/Zookeeper cluster has 5 servers. How many servers must store a change before it is safe (the quorum size)?",
+      "answer": 3.0,
+      "tolerance": 0.0,
+      "unit": "servers",
+      "explanation": "Majority = f + 1 = 3 (of 5)."
+    },
+    {
+      "id": "L06-041",
+      "type": "mcq",
+      "topic": "6.6 Paxos",
+      "question": "Who invented Paxos?",
+      "explanation": "Ongaro and Ousterhout created Raft.",
+      "options": [
+        "Leslie Lamport (\"The Part-Time Parliament\")",
+        "Eric Brewer",
+        "Jim Gray",
+        "Diego Ongaro"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-042",
+      "type": "mcq",
+      "topic": "6.6 Paxos",
+      "question": "What does Paxos guarantee?",
+      "explanation": "Paxos is sound; FLP still applies, but non-termination is very unlikely.",
+      "options": [
+        "If it terminates, the result is correct (but it may not always terminate)",
+        "It always terminates in bounded time",
+        "It never needs a leader",
+        "It works with any number of failures"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-043",
+      "type": "mcq",
+      "topic": "6.6 Paxos",
+      "question": "Why does a Paxos change need to be stored on a majority (f + 1 of 2f + 1 servers)?",
+      "explanation": "Majorities always intersect, which keeps decisions consistent.",
+      "options": [
+        "So that after any f failures at least one server with the change survives, and any two majorities overlap",
+        "So reads are faster",
+        "Because Paxos uses RAID",
+        "To save disk space"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-044",
+      "type": "truefalse",
+      "topic": "6.6 Paxos",
+      "question": "For efficiency, Paxos normally uses a leader that handles all changes, and elects a new one if it seems to fail.",
+      "answer": true,
+      "explanation": "Leader election is quick with high probability."
+    },
+    {
+      "id": "L06-045",
+      "type": "short",
+      "topic": "6.6 Paxos",
+      "question": "Why does Paxos need 2f + 1 servers to tolerate f failures?",
+      "answer": "A change is safe when stored on a majority (f + 1). With 2f + 1 servers, f can fail and a majority still remains, and any two majorities overlap in at least one server, so no decision is lost or contradicted."
+    },
+    {
+      "id": "L06-046",
+      "type": "mcq",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "Why should you not implement consensus algorithms in normal application code?",
+      "explanation": "Use Chubby, Zookeeper or a Raft implementation instead.",
+      "options": [
+        "They are extremely subtle; hide them inside a coordination service written once",
+        "They are too fast",
+        "They need special hardware",
+        "They are patented"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-047",
+      "type": "multi",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "What does Google use Chubby for? (select all)",
+      "explanation": "Chubby is a lock service with small data, a pool of live servers and name resolution.",
+      "options": [
+        "Storing configuration of other services",
+        "Electing leaders",
+        "Locking",
+        "Mapping names to IP addresses",
+        "Storing large BLOBs like videos"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L06-048",
+      "type": "mcq",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "What protocol does Zookeeper use?",
+      "explanation": "Zab is similar to Paxos but not the same.",
+      "options": [
+        "Paxos",
+        "Zab (a totally ordered broadcast protocol)",
+        "Raft",
+        "Two-phase commit"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L06-049",
+      "type": "mcq",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "What is a znode?",
+      "explanation": "All znode reads and writes are atomic.",
+      "options": [
+        "A Zookeeper node: a combined file/directory with children and up to 1 MB of data",
+        "A failed node",
+        "A DataNode in HDFS",
+        "A virtual node in Dynamo"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-050",
+      "type": "mcq",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "What are ephemeral znodes used for?",
+      "explanation": "When the client dies, its ephemeral znode disappears.",
+      "options": [
+        "Detecting failed clients: they exist only while the creating client answers keep-alive messages",
+        "Storing big data files",
+        "Sorting writes",
+        "Encrypting data"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-051",
+      "type": "mcq",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "What is a Zookeeper watch?",
+      "explanation": "Used e.g. to notice server failures or new servers.",
+      "options": [
+        "A notification to the client when a znode changes, so it does not need to poll",
+        "A timer that deletes znodes",
+        "A backup copy of a znode",
+        "A leader election vote"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-052",
+      "type": "mcq",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "When is a Zookeeper write acknowledged?",
+      "explanation": "All writes go through the leader, which orders them and sends them to followers.",
+      "options": [
+        "When the leader writes it",
+        "When a majority of servers have persisted it",
+        "When all servers have it",
+        "Immediately when the client sends it"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L06-053",
+      "type": "truefalse",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "Zookeeper reads can return slightly out-of-date data; sync() makes the server catch up with the leader first.",
+      "answer": true,
+      "explanation": "Reads come from the local server's cache."
+    },
+    {
+      "id": "L06-054",
+      "type": "mcq",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "For which workloads is the minimum 3-server Zookeeper configuration the fastest?",
+      "explanation": "For read-mostly workloads, more servers are better. Zab/Paxos-like algorithms are bad for write-heavy loads.",
+      "options": [
+        "When more than about 30% of operations are writes",
+        "For read-only workloads",
+        "When there are no clients",
+        "Always"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-055",
+      "type": "mcq",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "Which system is the fault tolerant core of Kubernetes?",
+      "explanation": "etcd is a Raft-based key-value store.",
+      "options": [
+        "etcd (using Raft)",
+        "Zookeeper (using Zab)",
+        "Chubby (using Paxos)",
+        "HDFS"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L06-056",
+      "type": "truefalse",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "Raft was designed to be easier to understand and implement than Paxos.",
+      "answer": true,
+      "explanation": "Ongaro and Ousterhout, 2014."
+    },
+    {
+      "id": "L06-057",
+      "type": "short",
+      "topic": "6.7 Distributed coordination systems",
+      "question": "What is stored in coordination services like Zookeeper and why does this make applications easier?",
+      "answer": "Small global shared state: configuration, global locks, who the live master and slaves are. The hard fault tolerant consensus is implemented once in the service, so applications just read/write it."
+    },
+    {
+      "id": "L06-058",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain the CAP theorem and the trade-offs of CA, CP and AP systems with examples, including how real systems mix them.",
+      "answer": [
+        "CAP: Consistency, Availability, Partition tolerance; you cannot have all three (Brewer 2000, Gilbert & Lynch 2002).",
+        "CA: centralized (single DB, LDAP, NFS, Svn, HDFS NameNode); easy, limited scalability.",
+        "CP: Bigtable, HBase, Chubby, Zookeeper; scalable and consistent, quorum/Paxos, higher update latency, unavailable for updates in partitions.",
+        "AP: DNS, web caches, Git, Dynamo, Cassandra; very scalable, low latency, inconsistent data, needs merge code.",
+        "Mixes: Amazon basket AP (union) + billing/inventory CP; Gmail read flags AP + sending CP; Hadoop app: NameNode CA + HBase CP + cache AP."
+      ],
+      "ref": "6.2 CAP properties, 6.3 The CAP theorem"
+    },
+    {
+      "id": "L06-059",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain two-phase commit, the FLP theorem and how Paxos-based systems still provide fault tolerant consensus in practice.",
+      "answer": [
+        "2PC: coordinator + cohorts; vote, then commit/rollback; blocks forever if coordinator dies in completion phase.",
+        "FLP: asynchronous network, one crash failure -> no algorithm always reaches consensus; dead vs slow indistinguishable.",
+        "Paxos (Lamport): sound (correct if it terminates), 2f + 1 servers, majority quorum f + 1, leader election.",
+        "In practice termination happens quickly with very high probability.",
+        "Hidden in coordination services: Chubby (Paxos), Zookeeper (Zab), etcd (Raft)."
+      ],
+      "ref": "6.4 Two-phase commit, 6.5 FLP theorem, 6.6 Paxos, 6.7 Coordination systems"
+    },
+    {
+      "id": "L06-060",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Describe Apache Zookeeper: data model, guarantees, how writes and reads work, and its performance characteristics.",
+      "answer": [
+        "Small fault tolerant file system of znodes (file + directory, up to 1 MB), atomic reads/writes, access control.",
+        "Ephemeral znodes for failure detection; watches for change notification.",
+        "Each client connects to one server; writes go through the leader, totally ordered by Zab, acknowledged after majority persistence.",
+        "Reads from local server may be stale (max tens of seconds); sync() catches up.",
+        "Survives minority failures; new leader elected if needed. Good for read-mostly workloads; >30% writes -> 3 servers best."
+      ],
+      "ref": "6.7 Distributed coordination systems (Zookeeper)"
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+{
+  "lecture": 5,
+  "title": "Storage Calculations, Flash, Storage Costs and RAMCloud",
+  "summary": "RAID 0 MTTF and URE calculations, how flash/SSDs work, latency rules of thumb, hot/warm/cold data, Jim Gray's \"Tape is dead, disk is tape\", and the RAMCloud argument for keeping data in RAM.",
+  "questions": [
+    {
+      "id": "L05-001",
+      "type": "numeric",
+      "topic": "5.1 Calculation 1: Fault tolerance of RAID 0 (exam-style!)",
+      "question": "Disk MTTF is 300,000 hours. A RAID 0 array of 4 TB disks gives 64 TB. What is the array MTTF in years? (1 year = 365.244 x 24 h)",
+      "answer": 2.14,
+      "tolerance": 0.02,
+      "unit": "years",
+      "explanation": "K = 64/4 = 16 disks. One disk: 300,000 h = 34.224 years. Array failure rate = 16/34.224 = 0.4675 per year, so MTTF = 1/0.4675 = 2.14 years (= 34.224/16)."
+    },
+    {
+      "id": "L05-002",
+      "type": "numeric",
+      "topic": "5.1 Calculation 1: Fault tolerance of RAID 0 (exam-style!)",
+      "question": "A RAID 0 array has 10 disks, each with MTTF 500,000 hours. What is the array MTTF in hours?",
+      "answer": 50000.0,
+      "tolerance": 0.01,
+      "unit": "hours",
+      "explanation": "MTTF(array) = MTTF(disk) / number of disks = 500,000 / 10 = 50,000 hours (about 5.7 years)."
+    },
+    {
+      "id": "L05-003",
+      "type": "numeric",
+      "topic": "5.1 Calculation 1: Fault tolerance of RAID 0 (exam-style!)",
+      "question": "12 disks with MTTF 600,000 hours each in RAID 0. What is the array MTTF in years? (use 8,766 hours per year)",
+      "answer": 5.7,
+      "tolerance": 0.02,
+      "unit": "years",
+      "explanation": "600,000 / 12 = 50,000 h; 50,000 / 8,766 = 5.70 years."
+    },
+    {
+      "id": "L05-004",
+      "type": "mcq",
+      "topic": "5.1 Calculation 1: Fault tolerance of RAID 0 (exam-style!)",
+      "question": "Why does the MTTF of a RAID 0 array get smaller when you add disks?",
+      "explanation": "With independent Poisson failures, F = K x lambda, so MTTF(array) = MTTF(disk) / K.",
+      "options": [
+        "The array fails if any disk fails, so the failure rates add up",
+        "Disks wear each other out",
+        "Parity takes more time",
+        "It does not get smaller"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-005",
+      "type": "truefalse",
+      "topic": "5.1 Calculation 1: Fault tolerance of RAID 0 (exam-style!)",
+      "question": "In the RAID 0 calculation, disk failures are modelled as a Poisson process.",
+      "answer": true,
+      "explanation": "Independent random failures with a constant rate lambda = 1/MTTF."
+    },
+    {
+      "id": "L05-006",
+      "type": "numeric",
+      "topic": "5.2 Calculation 2: UREs during a RAID 5 rebuild (exam-style!)",
+      "question": "Consumer disks have 1 URE per 10^15 bits read. A full 16 TB RAID 5 array is rebuilt (16 TB is read). How many UREs are expected?",
+      "answer": 0.128,
+      "tolerance": 0.02,
+      "unit": "UREs",
+      "explanation": "16 x 10^12 bytes x 8 = 1.28 x 10^14 bits; 1.28 x 10^14 / 10^15 = 0.128."
+    },
+    {
+      "id": "L05-007",
+      "type": "numeric",
+      "topic": "5.2 Calculation 2: UREs during a RAID 5 rebuild (exam-style!)",
+      "question": "How many UREs are expected when reading 4 TB with a URE rate of 1 per 10^15 bits?",
+      "answer": 0.032,
+      "tolerance": 0.02,
+      "unit": "UREs",
+      "explanation": "4 x 10^12 x 8 = 3.2 x 10^13 bits; / 10^15 = 0.032."
+    },
+    {
+      "id": "L05-008",
+      "type": "numeric",
+      "topic": "5.2 Calculation 2: UREs during a RAID 5 rebuild (exam-style!)",
+      "question": "A full 40 TB array of enterprise disks (1 URE per 10^16 bits) is rebuilt. Expected number of UREs?",
+      "answer": 0.032,
+      "tolerance": 0.02,
+      "unit": "UREs",
+      "explanation": "40 x 10^12 x 8 = 3.2 x 10^14 bits; / 10^16 = 0.032."
+    },
+    {
+      "id": "L05-009",
+      "type": "numeric",
+      "topic": "5.2 Calculation 2: UREs during a RAID 5 rebuild (exam-style!)",
+      "question": "A full 100 TB array of consumer disks (1 per 10^15 bits) is rebuilt. Expected UREs?",
+      "answer": 0.8,
+      "tolerance": 0.02,
+      "unit": "UREs",
+      "explanation": "100 x 10^12 x 8 = 8 x 10^14 bits; / 10^15 = 0.8 - very risky for RAID 5."
+    },
+    {
+      "id": "L05-010",
+      "type": "short",
+      "topic": "5.2 Calculation 2: UREs during a RAID 5 rebuild (exam-style!)",
+      "question": "What does an expected value of 0.128 UREs during a RAID 5 rebuild mean in practice?",
+      "answer": "There is roughly a 12-13% chance that the rebuild hits an unreadable block. In RAID 5 a URE during rebuild means the rebuild fails (data loss), so larger arrays should use RAID 6."
+    },
+    {
+      "id": "L05-011",
+      "type": "mcq",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "Compared to high-end hard disks, flash random read IOPS are about:",
+      "explanation": "The slides state 1000-10000x the IOPS of high-end hard disks.",
+      "options": [
+        "The same",
+        "10x higher",
+        "1,000-10,000x higher",
+        "1,000,000x higher"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L05-012",
+      "type": "mcq",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "About what share of enterprise storage capacity is flash according to the slides?",
+      "explanation": "Flash is about 70% of enterprise storage capacity and growing.",
+      "options": [
+        "5%",
+        "25%",
+        "70%",
+        "100%"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L05-013",
+      "type": "mcq",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "What is the main reason SSDs may not suit write-intensive server workloads?",
+      "explanation": "The total amount of data you can write during the SSD's life can be small.",
+      "options": [
+        "Slow reads",
+        "Limited write endurance",
+        "Moving parts",
+        "High seek time"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L05-014",
+      "type": "mcq",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "In flash, which unit is erased at once?",
+      "explanation": "Writes are done per page (e.g. 2 KB) but erases per block; live data in the block must be moved first.",
+      "options": [
+        "One bit",
+        "One page",
+        "One block of many pages (e.g. 128 KB)",
+        "The whole chip"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L05-015",
+      "type": "mcq",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "Which flash cell type has the highest erase-cycle endurance?",
+      "explanation": "SLC is most durable and most expensive; QLC and TLC are cheapest with about 1,000 cycles.",
+      "options": [
+        "SLC (100,000-1,000,000 cycles)",
+        "MLC",
+        "TLC",
+        "QLC"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-016",
+      "type": "multi",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "Which flash types have only about 1,000 erase cycles per block? (select all)",
+      "explanation": "QLC and TLC ~1,000; MLC 1,000-10,000; SLC 100,000-1,000,000.",
+      "options": [
+        "QLC",
+        "TLC",
+        "SLC",
+        "DRAM"
+      ],
+      "answer": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L05-017",
+      "type": "mcq",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "What is wear levelling?",
+      "explanation": "Smart algorithms distribute writes across cells.",
+      "options": [
+        "Spreading writes evenly over all flash cells so none wears out early",
+        "Keeping the SSD at a constant temperature",
+        "Compressing data before writing",
+        "Reading data twice"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-018",
+      "type": "mcq",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "What does the TRIM command do?",
+      "explanation": "The SSD can then erase and garbage collect more efficiently.",
+      "options": [
+        "Lets the OS tell the SSD which blocks are no longer used and can be discarded",
+        "Shortens file names",
+        "Erases the whole drive",
+        "Compresses the SSD"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-019",
+      "type": "truefalse",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "SSD write speed can drop during long sustained write workloads.",
+      "answer": true,
+      "explanation": "Write caches fill up and wear levelling/garbage collection must move data."
+    },
+    {
+      "id": "L05-020",
+      "type": "truefalse",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "When an SSD is almost full, writes become faster because there is less free space to search.",
+      "answer": false,
+      "explanation": "Free space becomes fragmented, so writes get slower. SSDs keep spare capacity to reduce this."
+    },
+    {
+      "id": "L05-021",
+      "type": "multi",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "How should software be optimized for flash? (select all)",
+      "explanation": "Fewer written bytes = less wear and fewer slow block erases.",
+      "options": [
+        "Write as few bytes as possible",
+        "Use OS support such as TRIM",
+        "Do as many small random writes as possible",
+        "Be careful with heavy sequential write workloads like database logs"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "L05-022",
+      "type": "short",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "Why are SSD writes slower and more complex than reads?",
+      "answer": "A page write can only flip bits in one direction; to rewrite, the whole block (many pages) must be erased first, and the live data in that block must be copied elsewhere. Erase cycles are also limited."
+    },
+    {
+      "id": "L05-023",
+      "type": "short",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "What is wear levelling and why do SSDs need it?",
+      "answer": "An algorithm that spreads writes evenly over all flash cells. Each flash block survives only a limited number of erase cycles, so without wear levelling frequently written blocks would wear out early."
+    },
+    {
+      "id": "L05-024",
+      "type": "short",
+      "topic": "5.3 Storage technologies in the cloud",
+      "question": "Why can SSDs replace hard disks in laptops but not always in write-heavy servers?",
+      "answer": "SSDs have no moving parts (fewer failures) and much higher IOPS and speed, but their write endurance is limited. Write-intensive server workloads could wear them out, so HDDs may still be the economic choice there."
+    },
+    {
+      "id": "L05-025",
+      "type": "numeric",
+      "topic": "5.4 Rule-of-thumb latencies (single random read)",
+      "question": "RAM reference is 100 ns and a flash access is 100,000 ns. How many times slower is flash?",
+      "answer": 1000.0,
+      "tolerance": 0.01,
+      "unit": "x",
+      "explanation": "100,000 / 100 = 1,000x."
+    },
+    {
+      "id": "L05-026",
+      "type": "mcq",
+      "topic": "5.4 Rule-of-thumb latencies (single random read)",
+      "question": "Which order is correct, from fastest to slowest single random read?",
+      "explanation": "Each step is a big jump: 1000x and then 100x.",
+      "options": [
+        "RAM (100 ns) < Flash (100 us) < Disk seek (10 ms)",
+        "Flash < RAM < Disk",
+        "Disk < Flash < RAM",
+        "RAM < Disk < Flash"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-027",
+      "type": "mcq",
+      "topic": "5.5 Storage cost and \"temperature\" of data",
+      "question": "Which storage technology fits \"hot\" data (needs many IOPS per TB)?",
+      "explanation": "RAM is the cheapest way to get lots of IOPS.",
+      "options": [
+        "RAM",
+        "Flash",
+        "Hard disk",
+        "Tape"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-028",
+      "type": "mcq",
+      "topic": "5.5 Storage cost and \"temperature\" of data",
+      "question": "Which storage technology fits \"cold\" data (needs many TB per IOPS)?",
+      "explanation": "HDD is the cheapest way to get lots of capacity.",
+      "options": [
+        "RAM",
+        "Flash",
+        "Hard disk",
+        "CPU cache"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L05-029",
+      "type": "mcq",
+      "topic": "5.5 Storage cost and \"temperature\" of data",
+      "question": "Which storage technology fits \"warm\" data?",
+      "explanation": "Flash is the compromise between cost per IOPS and cost per TB.",
+      "options": [
+        "RAM",
+        "Flash",
+        "Tape",
+        "L1 cache"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L05-030",
+      "type": "truefalse",
+      "topic": "5.5 Storage cost and \"temperature\" of data",
+      "question": "Tapes are still used for backups.",
+      "answer": true,
+      "explanation": "Tape is cheap per TB and fine for backup/archive."
+    },
+    {
+      "id": "L05-031",
+      "type": "mcq",
+      "topic": "5.5 Storage cost and \"temperature\" of data",
+      "question": "According to the lecture, RAM today costs about the same as:",
+      "explanation": "So workloads that ran on HDDs ten years ago now fit in RAM.",
+      "options": [
+        "Hard disks cost a decade earlier",
+        "Tape costs today",
+        "Flash costs today",
+        "Nothing - RAM is free"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-032",
+      "type": "mcq",
+      "topic": "5.5 Storage cost and \"temperature\" of data",
+      "question": "What did Facebook observe about its BLOB data (f4 paper)?",
+      "explanation": "Facebook has separate hot, warm and cold storage and migrates data to save cost.",
+      "options": [
+        "Data cools as it gets older, so it is moved from hot to warm to cold storage",
+        "Old photos are viewed more often than new ones",
+        "All data must stay in RAM",
+        "Data never changes temperature"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-033",
+      "type": "truefalse",
+      "topic": "5.5 Storage cost and \"temperature\" of data",
+      "question": "The best storage technology for a workload stays the same even when prices change.",
+      "answer": false,
+      "explanation": "The optimal choice depends on data size, query rate and current prices, so it changes over time."
+    },
+    {
+      "id": "L05-034",
+      "type": "short",
+      "topic": "5.5 Storage cost and \"temperature\" of data",
+      "question": "Explain hot, warm and cold data and which storage technology fits each.",
+      "answer": "Hot data is accessed very often and needs many IOPS per TB -> RAM. Warm data is a compromise between cost per IOPS and cost per TB -> Flash. Cold data is rarely accessed and needs many TB per IOPS -> hard disk (tape for backup)."
+    },
+    {
+      "id": "L05-035",
+      "type": "mcq",
+      "topic": "5.6 Jim Gray's view (2006)",
+      "question": "Complete Jim Gray's mantra: \"Tape is Dead, Disk is Tape, Flash is Disk, ...\"",
+      "explanation": "Tape is Dead - Disk is Tape - Flash is Disk - RAM Locality is King.",
+      "options": [
+        "RAM Locality is King",
+        "Cloud is King",
+        "SSD is Tape",
+        "CPU is Dead"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-036",
+      "type": "mcq",
+      "topic": "5.6 Jim Gray's view (2006)",
+      "question": "Why does Jim Gray say \"Disk is Tape\"?",
+      "explanation": "Sequential full-disk read takes hours; random full-disk read takes weeks.",
+      "options": [
+        "Reading a whole disk randomly takes weeks, so disks should be used for sequential, cold archive data",
+        "Disks are made of tape",
+        "Disks are cheaper than tape",
+        "Disks are faster than RAM"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L05-037",
+      "type": "truefalse",
+      "topic": "5.6 Jim Gray's view (2006)",
+      "question": "Jim Gray predicted that main-memory databases would become common.",
+      "answer": true,
+      "explanation": "RAM is about 100 cycles from the CPU while flash/disk is 100,000-1,000,000 cycles away."
+    },
+    {
+      "id": "L05-038",
+      "type": "short",
+      "topic": "5.6 Jim Gray's view (2006)",
+      "question": "What does \"RAM locality is king\" mean?",
+      "answer": "RAM is only about 100 CPU cycles away while flash and disk are 100,000-1,000,000 cycles away, so keeping the data that is used in RAM (close to the CPU) gives by far the best performance; main-memory databases become common."
+    },
+    {
+      "id": "L05-039",
+      "type": "numeric",
+      "topic": "5.7 Caching and RAMCloud",
+      "question": "99% of reads hit RAM (100 ns) and 1% go to disk (10,000,000 ns). What is the average latency in ns?",
+      "answer": 100099.0,
+      "tolerance": 0.01,
+      "unit": "ns",
+      "explanation": "0.99 x 100 + 0.01 x 10,000,000 = 99 + 100,000 = 100,099 ns - about 1000x worse than pure RAM."
+    },
+    {
+      "id": "L05-040",
+      "type": "numeric",
+      "topic": "5.7 Caching and RAMCloud",
+      "question": "99% of reads hit RAM (100 ns) and 1% go to flash (100,000 ns). Average latency in ns?",
+      "answer": 1099.0,
+      "tolerance": 0.01,
+      "unit": "ns",
+      "explanation": "99 + 1,000 = 1,099 ns, still about 10x worse than pure RAM."
+    },
+    {
+      "id": "L05-041",
+      "type": "numeric",
+      "topic": "5.7 Caching and RAMCloud",
+      "question": "99.9% of reads hit RAM (100 ns) and 0.1% go to flash (100,000 ns). Average latency in ns?",
+      "answer": 199.9,
+      "tolerance": 0.02,
+      "unit": "ns",
+      "explanation": "0.999 x 100 + 0.001 x 100,000 = 99.9 + 100 = 199.9 ns."
+    },
+    {
+      "id": "L05-042",
+      "type": "mcq",
+      "topic": "5.7 Caching and RAMCloud",
+      "question": "What fraction of its data (without images and video) did Facebook have RAM for in 2009?",
+      "explanation": "About 75% of the data fit in RAM.",
+      "options": [
+        "10%",
+        "25%",
+        "75%",
+        "100%"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L05-043",
+      "type": "multi",
+      "topic": "5.7 Caching and RAMCloud",
+      "question": "What are the limiting factors of RAMCloud-style systems? (select all)",
+      "explanation": "\"Attack of the killer microseconds\": software and network overheads must be tiny to keep RAM busy.",
+      "options": [
+        "Data persistence after power failures",
+        "Fast recovery after crashes",
+        "Need for low latency networking and operating systems",
+        "RAM is slower than disk"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L05-044",
+      "type": "short",
+      "topic": "5.7 Caching and RAMCloud",
+      "question": "Explain the RAMCloud argument using numbers.",
+      "answer": "Even with a 99% RAM hit rate, the 1% disk misses dominate: 99 ns + 100,000 ns = 100,099 ns average, about 1000x slower than RAM. With flash it is still 1,099 ns. Keeping the whole working set in RAM gives far lower latency and higher IOPS, so fewer servers are needed."
+    },
+    {
+      "id": "L05-045",
+      "type": "mcq",
+      "topic": "5.8 Using RAM well for disk-based databases",
+      "question": "How can RAM speed up queries for items that are NOT in a disk-based database?",
+      "explanation": "A Bloom filter answers \"definitely not here\" without any disk access.",
+      "options": [
+        "By caching hot data only",
+        "By keeping a small index or a Bloom filter in RAM that says the item does not exist",
+        "By adding more disks",
+        "It cannot"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L05-046",
+      "type": "truefalse",
+      "topic": "5.8 Using RAM well for disk-based databases",
+      "question": "A probabilistic data structure such as a Bloom filter uses RAM more efficiently than a full index, at the cost of some inaccuracy.",
+      "answer": true,
+      "explanation": "That is why Bloom filters are used in many NoSQL databases."
+    },
+    {
+      "id": "L05-047",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Compare RAM, flash and hard disks for cloud storage and explain hot, warm and cold data.",
+      "answer": [
+        "RAM ~100 ns, highest cost per TB, cheapest per IOPS -> hot data.",
+        "Flash ~100 us (1000x slower than RAM), 1000-10000x more IOPS than HDD, limited write endurance, wear levelling, TRIM -> warm data.",
+        "HDD ~10 ms seek, cheapest per TB, good sequential bandwidth -> cold data; tape for backup.",
+        "Data cools with age (Facebook f4); systems migrate data hot -> warm -> cold. Choice changes with prices.",
+        "Jim Gray: Tape is dead, disk is tape, flash is disk, RAM locality is king."
+      ],
+      "ref": "5.3 Storage technologies, 5.4 Latencies, 5.5 Storage cost and temperature, 5.6 Jim Gray's view"
+    },
+    {
+      "id": "L05-048",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Do both exam-style storage calculations: (a) MTTF of a 64 TB RAID 0 array of 4 TB disks with disk MTTF 300,000 h; (b) expected UREs when rebuilding a full 16 TB RAID 5 array with 1 URE per 10^15 bits. Explain what the results mean.",
+      "answer": [
+        "(a) 16 disks; disk MTTF = 300,000 / 8,765.9 h = 34.224 years; array MTTF = 34.224 / 16 = 2.14 years (failure rates add up).",
+        "(b) 16 x 10^12 x 8 = 1.28 x 10^14 bits; 1.28 x 10^14 / 10^15 = 0.128 expected UREs.",
+        "Meaning: RAID 0 gets less reliable with more disks; RAID 5 rebuilds of large arrays have a real (~12%) risk of failing, so use RAID 6 or replication."
+      ],
+      "ref": "5.1 RAID 0 calculation, 5.2 URE calculation"
+    },
+    {
+      "id": "L05-049",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain how flash memory works and what it means for software design.",
+      "answer": [
+        "Pages (e.g. 2 KB) are read/written; blocks (e.g. 128 KB) are erased; live data must be moved before erasing.",
+        "Limited erase cycles (QLC/TLC ~1,000, MLC 1,000-10,000, SLC 100,000-1,000,000); wear levelling spreads writes.",
+        "Fragmentation when nearly full; spare capacity; sustained write speed can drop.",
+        "Software: write as few bytes as possible, use TRIM, careful with heavy sequential logs; flash gives huge random read IOPS."
+      ],
+      "ref": "5.3 Storage technologies in the cloud (Flash)"
+    }
+  ]
+}

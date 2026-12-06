@@ -1,0 +1,648 @@
+{
+  "lecture": 8,
+  "title": "Google BigTable and Apache HBase",
+  "summary": "BigTable's sparse sorted map data model, column families, single-row atomicity, tablets and SSTables, Chubby's role, the write and read paths, compactions and tombstones (LSM trees), performance, and HBase as the open source clone.",
+  "questions": [
+    {
+      "id": "L08-001",
+      "type": "mcq",
+      "topic": "8.1 BigTable basics",
+      "question": "BigTable is which kind of CAP system?",
+      "explanation": "BigTable is highly scalable, consistent and partition tolerant.",
+      "options": [
+        "AP",
+        "CP",
+        "CA",
+        "None"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L08-002",
+      "type": "mcq",
+      "topic": "8.1 BigTable basics",
+      "question": "Which file system does BigTable run on?",
+      "explanation": "GFS gives persistence by replication but supports only sequential writes.",
+      "options": [
+        "GFS (Google File System)",
+        "HDFS",
+        "Amazon S3",
+        "ZFS"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-003",
+      "type": "truefalse",
+      "topic": "8.1 BigTable basics",
+      "question": "BigTable never does random writes, only sequential writes.",
+      "answer": true,
+      "explanation": "All writes go to an append-only commit log and immutable SSTables."
+    },
+    {
+      "id": "L08-004",
+      "type": "mcq",
+      "topic": "8.1 BigTable basics",
+      "question": "Why is BigTable called write optimized?",
+      "explanation": "Reads are sacrificed: a read may need to check several SSTables.",
+      "options": [
+        "Sequential writes are much faster than random writes, so it turns all writes into sequential ones",
+        "It stores everything in RAM",
+        "It never reads data",
+        "It uses RAID 0"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-005",
+      "type": "truefalse",
+      "topic": "8.1 BigTable basics",
+      "question": "Random reads that miss the DRAM cache are faster in BigTable than in a traditional RDBMS.",
+      "answer": false,
+      "explanation": "They are slower than in a traditional RDBMS."
+    },
+    {
+      "id": "L08-006",
+      "type": "mcq",
+      "topic": "8.1 BigTable basics",
+      "question": "How does BigTable minimise the number of bytes written?",
+      "explanation": "Fewer bytes written also helps on flash SSDs.",
+      "options": [
+        "Efficient logging and compression",
+        "RAID 6 parity",
+        "Erasure codes",
+        "Deduplicating all rows"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-007",
+      "type": "mcq",
+      "topic": "8.2 Data model",
+      "question": "How does the BigTable paper describe its data model?",
+      "explanation": "(row, column, timestamp) -> value.",
+      "options": [
+        "A sparse, distributed, persistent, multi-dimensional sorted map",
+        "A relational table with fixed columns",
+        "A graph of documents",
+        "A key-value hash table without ordering"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-008",
+      "type": "multi",
+      "topic": "8.2 Data model",
+      "question": "What are the three coordinates used to look up a value in BigTable? (select all)",
+      "explanation": "(row: string, column: string, time: int64) -> string.",
+      "options": [
+        "Row key",
+        "Column key (family:qualifier)",
+        "Timestamp",
+        "Partition number",
+        "Server IP address"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L08-009",
+      "type": "mcq",
+      "topic": "8.2 Data model",
+      "question": "Why does the Web Table use reversed URLs like com.cnn.www as row keys?",
+      "explanation": "Data is sorted by row key, which gives efficient scans of a whole site.",
+      "options": [
+        "So pages of the same site are sorted and stored next to each other",
+        "To hide the URLs",
+        "Because BigTable cannot store dots",
+        "To make keys shorter"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-010",
+      "type": "mcq",
+      "topic": "8.2 Data model",
+      "question": "What is stored in the Web Table column family \"anchor\"?",
+      "explanation": "E.g. anchor:cnnsi.com -> \"CNN\". The \"contents\" family stores the page HTML with timestamps.",
+      "options": [
+        "One column per incoming link, containing the link text",
+        "The HTML of the page",
+        "The page's IP address",
+        "The crawl schedule"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-011",
+      "type": "mcq",
+      "topic": "8.2 Data model",
+      "question": "What are timestamps used for in BigTable?",
+      "explanation": "E.g. contents at t3, t5, t6.",
+      "options": [
+        "Keeping several versions of the same cell (e.g. a page over time)",
+        "Ordering rows",
+        "Electing the master",
+        "Expiring the commit log"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-012",
+      "type": "truefalse",
+      "topic": "8.2 Data model",
+      "question": "Column families are stored together and compressed, and queries can skip families they do not need.",
+      "answer": true,
+      "explanation": "E.g. a link analysis can read only \"anchor\" and skip \"contents\"."
+    },
+    {
+      "id": "L08-013",
+      "type": "numeric",
+      "topic": "8.2 Data model",
+      "question": "What is the maximum size of a BigTable row key in KB?",
+      "answer": 64.0,
+      "tolerance": 0.0,
+      "unit": "KB",
+      "explanation": "Row keys are typically 10-100 bytes, max 64 KB."
+    },
+    {
+      "id": "L08-014",
+      "type": "short",
+      "topic": "8.2 Data model",
+      "question": "What are the three coordinates of the BigTable map, and what is the value type?",
+      "answer": "Row key (string), column key (family:qualifier) and timestamp (64-bit integer); the value is an uninterpreted string (byte array)."
+    },
+    {
+      "id": "L08-015",
+      "type": "mcq",
+      "topic": "8.3 Atomicity",
+      "question": "Which updates are atomic in BigTable?",
+      "explanation": "No multi-row transactions.",
+      "options": [
+        "Updates to a single row (any number of columns)",
+        "Updates to any set of rows",
+        "Only single-cell updates",
+        "None"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-016",
+      "type": "truefalse",
+      "topic": "8.3 Atomicity",
+      "question": "BigTable supports multi-row transactions.",
+      "answer": false,
+      "explanation": "Only single-row atomicity."
+    },
+    {
+      "id": "L08-017",
+      "type": "short",
+      "topic": "8.3 Atomicity",
+      "question": "What atomicity does BigTable guarantee?",
+      "answer": "Every update to a single row is atomic, no matter how many columns or families it touches. There are no multi-row transactions."
+    },
+    {
+      "id": "L08-018",
+      "type": "mcq",
+      "topic": "8.4 Tablets and SSTables",
+      "question": "What is a tablet?",
+      "explanation": "Tablets are split when they grow larger than about 1 GB.",
+      "options": [
+        "A range of consecutive row keys; the unit of distribution and load balancing",
+        "A single cell",
+        "A type of SSD",
+        "A Chubby lock file"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-019",
+      "type": "numeric",
+      "topic": "8.4 Tablets and SSTables",
+      "question": "At what size (default, in GB) is a tablet split?",
+      "answer": 1.0,
+      "tolerance": 0.0,
+      "unit": "GB",
+      "explanation": "Tablets larger than 1 GB are split."
+    },
+    {
+      "id": "L08-020",
+      "type": "mcq",
+      "topic": "8.4 Tablets and SSTables",
+      "question": "What is an SSTable?",
+      "explanation": "Compressed 64 KB blocks + an index; can be generated directly by MapReduce.",
+      "options": [
+        "A persistent, ordered, immutable map from keys to values",
+        "A mutable B-tree",
+        "A SQL table",
+        "A Paxos log"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-021",
+      "type": "mcq",
+      "topic": "8.4 Tablets and SSTables",
+      "question": "Why can BigTable use aggressive compression and Bloom filters?",
+      "explanation": "In normal databases random writes would force recompression, and Bloom filters do not support deletes.",
+      "options": [
+        "SSTables are immutable",
+        "It uses RAID",
+        "It has a single master",
+        "It runs on SSDs"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-022",
+      "type": "mcq",
+      "topic": "8.4 Tablets and SSTables",
+      "question": "What is the Bloom filter in an SSTable used for?",
+      "explanation": "The read can skip SSTables that cannot contain the key.",
+      "options": [
+        "Speeding up lookups of row/column pairs that do not exist in that SSTable",
+        "Compressing data",
+        "Encrypting data",
+        "Electing tablet servers"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-023",
+      "type": "numeric",
+      "topic": "8.4 Tablets and SSTables",
+      "question": "What is the size of an SSTable block in KB?",
+      "answer": 64.0,
+      "tolerance": 0.0,
+      "unit": "KB",
+      "explanation": "Compressed 64 KB blocks plus an index."
+    },
+    {
+      "id": "L08-024",
+      "type": "short",
+      "topic": "8.4 Tablets and SSTables",
+      "question": "What is an SSTable and why is it immutable?",
+      "answer": "A persistent, ordered, immutable key-value file made of compressed 64 KB blocks plus an index (and optional Bloom filter). Immutability fits the write-once GFS, allows aggressive compression and Bloom filters, and means only sequential writes are needed."
+    },
+    {
+      "id": "L08-025",
+      "type": "multi",
+      "topic": "8.5 Chubby's role",
+      "question": "What does BigTable use Chubby for? (select all)",
+      "explanation": "Chubby is a small, highly available lock service.",
+      "options": [
+        "Ensuring at most one active master",
+        "Storing the bootstrap location of BigTable data (the root tablet)",
+        "Discovering tablet servers and finalizing their deaths",
+        "Storing schemas",
+        "Storing all user data"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L08-026",
+      "type": "truefalse",
+      "topic": "8.5 Chubby's role",
+      "question": "If Chubby is down, all Google services eventually go down.",
+      "answer": true,
+      "explanation": "Many services depend on it for configuration and master election."
+    },
+    {
+      "id": "L08-027",
+      "type": "mcq",
+      "topic": "8.5 Chubby's role",
+      "question": "How does a client find the tablet holding a row?",
+      "explanation": "A three-level hierarchy, similar to a B-tree.",
+      "options": [
+        "Ask Chubby for the root tablet location, follow the root tablet to metadata tablets, which point to the user data tablet",
+        "Ask every tablet server",
+        "Hash the row key to an IP address",
+        "Read the commit log"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-028",
+      "type": "mcq",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "Where does a BigTable write go first?",
+      "explanation": "Then it is added to the memtable in memory.",
+      "options": [
+        "The commit log on GFS",
+        "An SSTable",
+        "The Bloom filter",
+        "Chubby"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-029",
+      "type": "mcq",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "What happens when the memtable is full?",
+      "explanation": "The memtable becomes a new immutable SSTable written sequentially; the data is now safe in GFS, so the old commit log is no longer needed.",
+      "options": [
+        "It is sorted in memory and written as a new SSTable on GFS; the commit log can then be removed",
+        "It is discarded",
+        "It is sent to Chubby",
+        "The tablet server stops accepting writes forever"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-030",
+      "type": "mcq",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "How does a BigTable read find the latest value?",
+      "explanation": "Bloom filters let it skip SSTables.",
+      "options": [
+        "Check the memtable, then SSTables from newest to oldest",
+        "Read only the oldest SSTable",
+        "Read the commit log only",
+        "Ask all replicas and vote"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-031",
+      "type": "mcq",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "How are deletes handled in BigTable?",
+      "explanation": "SSTables are immutable, so deletes are just markers.",
+      "options": [
+        "A tombstone record is written; data is really removed only in a major compaction",
+        "The data is overwritten immediately",
+        "The SSTable is edited in place",
+        "Deletes are not supported"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-032",
+      "type": "mcq",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "What is a major compaction?",
+      "explanation": "Only a major compaction can drop tombstones.",
+      "options": [
+        "Merging all SSTables of a tablet into one, removing tombstones and deleted data",
+        "Splitting a tablet",
+        "Electing a new master",
+        "Writing the memtable to disk"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-033",
+      "type": "mcq",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "Which paper is the origin of BigTable's write/compaction design?",
+      "explanation": "Write sorted files sequentially and merge them later.",
+      "options": [
+        "The Log-Structured Merge-Tree (LSM-tree) paper (O'Neil et al., 1996)",
+        "The Paxos paper",
+        "The Dynamo paper",
+        "The CAP paper"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-034",
+      "type": "truefalse",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "Compactions use only sequential reads and writes, which is the only option on a write-once file system like GFS.",
+      "answer": true,
+      "explanation": "They can also be scheduled for quiet times."
+    },
+    {
+      "id": "L08-035",
+      "type": "truefalse",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "Many deletes are good for BigTable performance.",
+      "answer": false,
+      "explanation": "Many deletes create many tombstones and are bad for performance."
+    },
+    {
+      "id": "L08-036",
+      "type": "short",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "Why are compactions needed in BigTable?",
+      "answer": "Continuous writes create more and more SSTables, so reads must check many files and get slower. Compaction merges SSTables (merge sort) to keep reads fast; a major compaction also removes tombstones and deleted data."
+    },
+    {
+      "id": "L08-037",
+      "type": "short",
+      "topic": "8.6 Write path, read path and compactions",
+      "question": "What is a tombstone in BigTable?",
+      "answer": "A special record written to mark that data was deleted. Reads treat the data as gone; the data and tombstone are physically removed only in a major compaction."
+    },
+    {
+      "id": "L08-038",
+      "type": "mcq",
+      "topic": "8.7 Performance",
+      "question": "Which access is much slower than random writes in BigTable at large scale?",
+      "explanation": "From the BigTable paper table (1000-byte values per tablet server): with 500 tablet servers, random reads from disk 241/s vs random writes 2000/s; with 1 server, 1212/s vs 8850/s.",
+      "options": [
+        "Random reads from disk (an order of magnitude slower)",
+        "Sequential writes",
+        "Scans",
+        "Random reads from memory"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-039",
+      "type": "mcq",
+      "topic": "8.7 Performance",
+      "question": "Which operation is fastest in the BigTable benchmark?",
+      "explanation": "Scans (~15385/s per tablet server) are much faster than single-row access.",
+      "options": [
+        "Scans",
+        "Random reads from disk",
+        "Random writes",
+        "Sequential reads"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-040",
+      "type": "truefalse",
+      "topic": "8.7 Performance",
+      "question": "BigTable is a good input source for MapReduce because scans are very fast.",
+      "answer": true,
+      "explanation": "Very fast scans of sorted data."
+    },
+    {
+      "id": "L08-041",
+      "type": "mcq",
+      "topic": "8.7 Performance",
+      "question": "For read-intensive workloads where the working set is much larger than DRAM, what does the lecture suggest?",
+      "explanation": "BigTable is good for read-intensive work only if most of the working set fits in DRAM.",
+      "options": [
+        "A traditional RDBMS may still be a good match",
+        "BigTable is always best",
+        "Use RAID 0",
+        "Use tape"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-042",
+      "type": "multi",
+      "topic": "8.8 Apache HBase",
+      "question": "Match BigTable to HBase. Which pairs are correct? (select all)",
+      "explanation": "HBase is the open source BigTable clone on HDFS with Zookeeper and HFiles.",
+      "options": [
+        "GFS -> HDFS",
+        "Chubby -> Zookeeper",
+        "SSTable -> HFile",
+        "Chubby -> HDFS",
+        "SSTable -> Parquet"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L08-043",
+      "type": "multi",
+      "topic": "8.8 Apache HBase",
+      "question": "Why did Facebook choose HBase for Facebook Messages? (select all)",
+      "explanation": "HBase is consistent within a datacenter, not LWW.",
+      "options": [
+        "High write throughput",
+        "Efficient range scans (e.g. a user's last 100 messages)",
+        "Atomic read-modify-write operations (e.g. counters)",
+        "Elasticity and fault isolation",
+        "Eventual consistency with last write wins"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L08-044",
+      "type": "numeric",
+      "topic": "8.8 Apache HBase",
+      "question": "Facebook Messages on HBase handled about how many billion messages per month?",
+      "answer": 135.0,
+      "tolerance": 0.01,
+      "unit": "billion",
+      "explanation": "500 million users, several PB, 135 billion messages per month."
+    },
+    {
+      "id": "L08-045",
+      "type": "mcq",
+      "topic": "8.8 Apache HBase",
+      "question": "How did Facebook fix the HDFS NameNode single point of failure for HBase?",
+      "explanation": "HDFS was also built for batch, not real time, so timeouts were long.",
+      "options": [
+        "AvatarNode, a hot backup NameNode",
+        "Moving to Amazon S3",
+        "Using Chubby",
+        "Running without a NameNode"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-046",
+      "type": "short",
+      "topic": "8.8 Apache HBase",
+      "question": "Which components of BigTable correspond to HDFS, Zookeeper and HFile in HBase?",
+      "answer": "GFS -> HDFS, Chubby -> Zookeeper, SSTable -> HFile."
+    },
+    {
+      "id": "L08-047",
+      "type": "multi",
+      "topic": "8.9 Storage engines using BigTable ideas (LSM trees)",
+      "question": "Which storage engines/databases use LSM-tree (BigTable-style) ideas? (select all)",
+      "explanation": "InnoDB is MySQL's traditional B-tree engine; Facebook moved from InnoDB to MyRocks in 2018.",
+      "options": [
+        "LevelDB",
+        "RocksDB",
+        "Cassandra",
+        "MyRocks",
+        "MySQL InnoDB"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L08-048",
+      "type": "truefalse",
+      "topic": "8.9 Storage engines using BigTable ideas (LSM trees)",
+      "question": "According to the slides, the performance difference between MyRocks and HBase is due to architecture, not implementation.",
+      "answer": false,
+      "explanation": "It is due to implementation efficiency, not architecture."
+    },
+    {
+      "id": "L08-049",
+      "type": "mcq",
+      "topic": "8.9 Storage engines using BigTable ideas (LSM trees)",
+      "question": "Where is LevelDB used, as mentioned in the slides?",
+      "explanation": "LevelDB was written by the BigTable authors.",
+      "options": [
+        "In Google Chrome",
+        "In Amazon S3",
+        "In Zookeeper",
+        "In HDFS"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L08-050",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Describe the BigTable write path, read path and compactions, and explain why this design is write optimized.",
+      "answer": [
+        "Write: append to commit log on GFS (sequential), insert into memtable; when full, sort and write as an immutable SSTable, drop old log.",
+        "Read: memtable first, then SSTables newest -> oldest; Bloom filters skip SSTables.",
+        "Compactions merge SSTables with sequential I/O; major compaction merges all and removes tombstones; LSM-tree design.",
+        "Only sequential writes -> high write throughput; reads may touch several files -> slower random reads when data is not in DRAM."
+      ],
+      "ref": "8.6 Write path, read path and compactions"
+    },
+    {
+      "id": "L08-051",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Describe the BigTable data model using the Web Table example.",
+      "answer": [
+        "Sparse, distributed, persistent, multi-dimensional sorted map: (row, column, timestamp) -> string.",
+        "Row key = reversed URL so a site's pages are together; sorted and sharded into tablets (~1 GB).",
+        "Column families \"contents\" (page HTML, several timestamped versions) and \"anchor\" (one column per linking page with link text).",
+        "Families stored and compressed separately; queries skip unneeded families; single-row atomic updates."
+      ],
+      "ref": "8.2 Data model, 8.3 Atomicity"
+    },
+    {
+      "id": "L08-052",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Compare Google BigTable and Apache HBase and explain why Facebook chose HBase for Messages.",
+      "answer": [
+        "HBase = open source BigTable clone: GFS->HDFS, Chubby->Zookeeper, SSTable->HFile; partial memory mapping support.",
+        "Same CP, write optimized LSM design.",
+        "Facebook: elasticity, high write throughput, consistency in a datacenter, availability, fault isolation, atomic read-modify-write, efficient range scans.",
+        "Challenges: HDFS built for batch (long timeouts), NameNode SPOF -> AvatarNode; many 100-node clusters."
+      ],
+      "ref": "8.8 Apache HBase"
+    }
+  ]
+}

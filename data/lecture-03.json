@@ -1,0 +1,677 @@
+{
+  "lecture": 3,
+  "title": "Spark Libraries, Spark Programming Details, MapReduce Phases, Hadoop and HDFS",
+  "summary": "Spark SQL/DataFrames, MLlib, GraphFrames, broadcast variables, accumulators, closure bugs, persistence levels; the six MapReduce phases, combiners, Hadoop and the HDFS architecture.",
+  "questions": [
+    {
+      "id": "L03-001",
+      "type": "mcq",
+      "topic": "3.1 Spark libraries",
+      "question": "Spark SQL is mainly designed for which workload?",
+      "explanation": "Spark SQL is a parallel SQL database for analytics workloads.",
+      "options": [
+        "Parallel analytics (not real-time transactions)",
+        "Low-latency online transactions",
+        "Graph processing only",
+        "Stream processing only"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-002",
+      "type": "mcq",
+      "topic": "3.1 Spark libraries",
+      "question": "What is the main strength of Spark MLlib according to the slides?",
+      "explanation": "MLlib is not the widest nor the fastest, but it is tightly integrated with Spark SQL.",
+      "options": [
+        "It has the widest collection of algorithms",
+        "It is the fastest for every algorithm",
+        "Its tight integration with Spark SQL",
+        "It runs on GPUs only"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L03-003",
+      "type": "mcq",
+      "topic": "3.1 Spark libraries",
+      "question": "Which graph processing model is supported by GraphFrames?",
+      "explanation": "GraphFrames supports algorithms using the Pregel BSP model, including TriangleCount and PageRank.",
+      "options": [
+        "MapReduce",
+        "Pregel BSP (bulk synchronous parallel)",
+        "Paxos",
+        "Lambda architecture"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-004",
+      "type": "truefalse",
+      "topic": "3.1 Spark libraries",
+      "question": "GraphFrames is part of the Spark core.",
+      "answer": false,
+      "explanation": "GraphFrames is not part of Spark core. GraphX is the older RDD-based graph library for Scala."
+    },
+    {
+      "id": "L03-005",
+      "type": "multi",
+      "topic": "3.1 Spark libraries",
+      "question": "Which algorithms are mentioned as included in GraphFrames? (select all)",
+      "explanation": "GraphFrames includes PageRank and TriangleCount, used e.g. in social network analysis.",
+      "options": [
+        "PageRank",
+        "TriangleCount",
+        "Paxos",
+        "Bloom filter"
+      ],
+      "answer": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L03-006",
+      "type": "truefalse",
+      "topic": "3.1 Spark libraries",
+      "question": "Databricks and Cloudera provide commercial support for Spark.",
+      "answer": true,
+      "explanation": "Both are mentioned as commercial support options."
+    },
+    {
+      "id": "L03-007",
+      "type": "mcq",
+      "topic": "3.2 DataFrames vs. RDDs",
+      "question": "Why can DataFrame programs be optimized better than RDD programs?",
+      "explanation": "RDDs run arbitrary user functions that the optimizer cannot look into.",
+      "options": [
+        "DataFrames use a limited set of native operations that the Spark SQL optimizer understands and can rewrite",
+        "DataFrames are stored on SSDs",
+        "DataFrames do not use partitions",
+        "RDDs cannot run in parallel"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-008",
+      "type": "truefalse",
+      "topic": "3.2 DataFrames vs. RDDs",
+      "question": "With RDDs, Spark executes exactly the sequence of operations you wrote; with DataFrames it can execute an optimized equivalent sequence.",
+      "answer": true,
+      "explanation": "DataFrame code goes through the SQL query optimizer."
+    },
+    {
+      "id": "L03-009",
+      "type": "truefalse",
+      "topic": "3.2 DataFrames vs. RDDs",
+      "question": "DataFrames can only be used through SQL queries.",
+      "answer": false,
+      "explanation": "DataFrames can also be used without SQL, directly from Python/Scala code."
+    },
+    {
+      "id": "L03-010",
+      "type": "short",
+      "topic": "3.2 DataFrames vs. RDDs",
+      "question": "Why is it hard to optimize RDD programs?",
+      "answer": "RDD operations take arbitrary user-defined functions written in Scala/Java/Python. Spark cannot see inside them, so it cannot rewrite the program into a faster equivalent."
+    },
+    {
+      "id": "L03-011",
+      "type": "mcq",
+      "topic": "3.3 Broadcast variables and accumulators",
+      "question": "What is a broadcast variable used for?",
+      "explanation": "sc.broadcast(...) distributes read-only data (e.g. a lookup table) once to all workers.",
+      "options": [
+        "Sending read-only data efficiently to all workers",
+        "Collecting statistics from workers",
+        "Storing RDDs on disk",
+        "Electing a leader"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-012",
+      "type": "mcq",
+      "topic": "3.3 Broadcast variables and accumulators",
+      "question": "What is an accumulator used for?",
+      "explanation": "Accumulators collect statistics from workers back to the driver.",
+      "options": [
+        "Sending read-only data to workers",
+        "Collecting statistics such as counters during operations",
+        "Making RDDs immutable",
+        "Replacing reduceByKey"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-013",
+      "type": "mcq",
+      "topic": "3.3 Broadcast variables and accumulators",
+      "question": "Why should accumulators be used only for statistics, not for real results?",
+      "explanation": "Wasted or repeated work is also counted, so values can be too high.",
+      "options": [
+        "Re-executed tasks (failures or speculative execution) can add to the accumulator more than once",
+        "They are too slow",
+        "They only work in Scala",
+        "They are lost when the driver exits"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-014",
+      "type": "numeric",
+      "topic": "3.3 Broadcast variables and accumulators",
+      "question": "accum = sc.accumulator(0); sc.parallelize([1, 2, 3, 4]).foreach(lambda x: accum.add(x)). What is accum.value (no failures)?",
+      "answer": 10.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "explanation": "1 + 2 + 3 + 4 = 10."
+    },
+    {
+      "id": "L03-015",
+      "type": "mcq",
+      "topic": "3.4 Buggy code misusing closures",
+      "question": "A program does counter = 0 and then rdd.foreach(increment) where increment does counter += x. In cluster mode the driver prints:",
+      "explanation": "Changes to worker-local variables are lost; use rdd.reduce or rdd.sum instead.",
+      "options": [
+        "0, because each worker changed only its own copy of counter",
+        "The correct sum",
+        "An error message always",
+        "A random value"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-016",
+      "type": "truefalse",
+      "topic": "3.4 Buggy code misusing closures",
+      "question": "The only way for workers to communicate results back is through data produced into RDDs and DataFrames (and actions).",
+      "answer": true,
+      "explanation": "Worker-local variable changes are lost when the worker exits."
+    },
+    {
+      "id": "L03-017",
+      "type": "short",
+      "topic": "3.4 Buggy code misusing closures",
+      "question": "How would you correctly compute the sum of an RDD instead of updating a global counter in foreach?",
+      "answer": "Use an action that returns the result to the driver, e.g. total = rdd.reduce(lambda a, b: a + b) or rdd.sum()."
+    },
+    {
+      "id": "L03-018",
+      "type": "mcq",
+      "topic": "3.5 RDD persistence (caching)",
+      "question": "What does rdd.persist() do?",
+      "explanation": "Persisting avoids recomputing from lineage each time the RDD is used; unpersist() frees it.",
+      "options": [
+        "Keeps the RDD in memory (or disk) so it can be reused without recomputing it",
+        "Writes the RDD permanently to HDFS",
+        "Makes the RDD mutable",
+        "Sends the RDD to the driver"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-019",
+      "type": "mcq",
+      "topic": "3.5 RDD persistence (caching)",
+      "question": "What does the \"_2\" in MEMORY_ONLY_2 mean?",
+      "explanation": "The _2 levels keep two replicas of the cached data.",
+      "options": [
+        "Uses two times more memory",
+        "The cached partitions are replicated on two nodes",
+        "Two threads per partition",
+        "Data is compressed twice"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-020",
+      "type": "multi",
+      "topic": "3.5 RDD persistence (caching)",
+      "question": "Which are Spark persistence (storage) levels? (select all)",
+      "explanation": "Levels include MEMORY_ONLY, MEMORY_AND_DISK, *_SER (Java/Scala), DISK_ONLY, *_2 replicated versions and experimental OFF_HEAP.",
+      "options": [
+        "MEMORY_ONLY",
+        "MEMORY_AND_DISK",
+        "DISK_ONLY",
+        "OFF_HEAP",
+        "TAPE_ONLY",
+        "RAID_10"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L03-021",
+      "type": "short",
+      "topic": "3.5 RDD persistence (caching)",
+      "question": "When is it useful to persist (cache) an RDD?",
+      "answer": "When the same RDD is used many times, e.g. in iterative algorithms or several actions, so it is not recomputed from its lineage each time."
+    },
+    {
+      "id": "L03-022",
+      "type": "mcq",
+      "topic": "3.6 MapReduce phases in detail",
+      "question": "In Hadoop MapReduce, what is the Master process called?",
+      "explanation": "The Master (Job Tracker) coordinates the job and is a single point of failure.",
+      "options": [
+        "Job Tracker",
+        "NameNode",
+        "DataNode",
+        "Zookeeper"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-023",
+      "type": "numeric",
+      "topic": "3.6 MapReduce phases in detail",
+      "question": "A MapReduce job has M = 200 map tasks and R = 50 reduce tasks. How many file transfers does the shuffle need?",
+      "answer": 10000.0,
+      "tolerance": 0.0,
+      "unit": "transfers",
+      "explanation": "M x R = 200 x 50 = 10,000."
+    },
+    {
+      "id": "L03-024",
+      "type": "mcq",
+      "topic": "3.6 MapReduce phases in detail",
+      "question": "How are map outputs partitioned before the shuffle?",
+      "explanation": "Map workers flush their pairs to local disk partitioned by key into R partitions.",
+      "options": [
+        "One partition per mapper",
+        "Into R partitions (one per reducer), by default by hashing the key",
+        "Alphabetically into 26 partitions",
+        "They are not partitioned"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-025",
+      "type": "mcq",
+      "topic": "3.6 MapReduce phases in detail",
+      "question": "What does a reducer do with its input before calling Reduce?",
+      "explanation": "Each reducer sorts (and groups) by key, then iterates over (key, list of values).",
+      "options": [
+        "Nothing",
+        "Sorts and groups it by key",
+        "Compresses it",
+        "Sends it back to the mappers"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-026",
+      "type": "mcq",
+      "topic": "3.6 MapReduce phases in detail",
+      "question": "How many output files does a MapReduce job write?",
+      "explanation": "Reduce workers write one output file each.",
+      "options": [
+        "One in total",
+        "One per reducer",
+        "One per mapper",
+        "One per key"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-027",
+      "type": "truefalse",
+      "topic": "3.6 MapReduce phases in detail",
+      "question": "The only communication between nodes in MapReduce is the shuffle from mappers to reducers.",
+      "answer": true,
+      "explanation": "This restriction is what makes MapReduce easy to scale and make fault tolerant."
+    },
+    {
+      "id": "L03-028",
+      "type": "mcq",
+      "topic": "3.6 MapReduce phases in detail",
+      "question": "How can MapReduce implement a distributed sort?",
+      "explanation": "Reducer i gets a range of smaller keys than reducer i+1, and each reducer sorts its part.",
+      "options": [
+        "With a combiner",
+        "With a custom partitioning function (key ranges per reducer)",
+        "With accumulators",
+        "It cannot sort"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-029",
+      "type": "short",
+      "topic": "3.6 MapReduce phases in detail",
+      "question": "List the six phases of a MapReduce job.",
+      "answer": "(1) Master (Job Tracker) coordinates. (2) It starts M map and R reduce workers. (3) Map workers read 64-128 MB splits and produce (key, value) pairs. (4) Map outputs are flushed to local disk in R partitions by key hash. (5) Shuffle: M x R transfers to reducers, which sort and group by key. (6) Reduce writes one output file per reducer."
+    },
+    {
+      "id": "L03-030",
+      "type": "mcq",
+      "topic": "3.7 Combiners",
+      "question": "What is a combiner in MapReduce?",
+      "explanation": "It pre-aggregates map output to reduce the data sent in the shuffle.",
+      "options": [
+        "A Reduce function run on the Map side before the shuffle",
+        "A second Master process",
+        "A function that merges output files",
+        "A type of partitioner"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-031",
+      "type": "mcq",
+      "topic": "3.7 Combiners",
+      "question": "When can a combiner be used?",
+      "explanation": "Otherwise combining partial results could change the final answer.",
+      "options": [
+        "Always",
+        "Only when the Reduce function is associative and commutative",
+        "Only when there is one reducer",
+        "Only for text data"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-032",
+      "type": "truefalse",
+      "topic": "3.7 Combiners",
+      "question": "Spark always runs \"combiners\" for reduceByKey because it requires associative and commutative functions.",
+      "answer": true,
+      "explanation": "That is why reduceByKey sends only partial results over the network."
+    },
+    {
+      "id": "L03-033",
+      "type": "mcq",
+      "topic": "3.8 Apache Hadoop",
+      "question": "What is the Hadoop motto?",
+      "explanation": "Tasks are scheduled on nodes that store the data (or at least in the same rack).",
+      "options": [
+        "Moving computation is cheaper than moving data",
+        "Moving data is cheaper than moving computation",
+        "Scale up before scaling out",
+        "Update in place is fast"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-034",
+      "type": "mcq",
+      "topic": "3.8 Apache Hadoop",
+      "question": "Where does Hadoop try to place a map task first?",
+      "explanation": "First a node with a local copy, then a node in the same rack.",
+      "options": [
+        "On a node that has a copy of the input data",
+        "On the Master",
+        "On a random node",
+        "On a node in another datacenter"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-035",
+      "type": "multi",
+      "topic": "3.8 Apache Hadoop",
+      "question": "Which Hadoop components are NOT replicated (single points)? (select all)",
+      "explanation": "Most components are replicated; the Master and the NameNode are the exceptions.",
+      "options": [
+        "The Master / Job Tracker",
+        "The HDFS NameNode",
+        "DataNodes",
+        "Data blocks"
+      ],
+      "answer": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L03-036",
+      "type": "truefalse",
+      "topic": "3.8 Apache Hadoop",
+      "question": "Hadoop (HDFS) is designed for low latency rather than high bandwidth.",
+      "answer": false,
+      "explanation": "It is designed for streaming data access in batch processing: high bandwidth, not low latency."
+    },
+    {
+      "id": "L03-037",
+      "type": "truefalse",
+      "topic": "3.8 Apache Hadoop",
+      "question": "Hadoop was created by Doug Cutting and is written in Java.",
+      "answer": true,
+      "explanation": "It runs as user-space Java daemons."
+    },
+    {
+      "id": "L03-038",
+      "type": "mcq",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "What is the default replication factor in HDFS?",
+      "explanation": "All data is replicated 3 times by default on different DataNodes.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "5"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L03-039",
+      "type": "mcq",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "What is a common default HDFS block size?",
+      "explanation": "Large 128 MB blocks suit batch processing of big files.",
+      "options": [
+        "4 KB",
+        "1 MB",
+        "128 MB",
+        "10 GB"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L03-040",
+      "type": "mcq",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "Which HDFS component stores the file system metadata (namespace)?",
+      "explanation": "One NameNode keeps the metadata in memory; many DataNodes store the data blocks.",
+      "options": [
+        "The NameNode",
+        "Each DataNode",
+        "The Job Tracker",
+        "Zookeeper"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-041",
+      "type": "mcq",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "According to the slides, how are the 3 replicas of an HDFS block placed?",
+      "explanation": "Rack-aware placement protects against rack failures (switch or power).",
+      "options": [
+        "One local, one in the same rack, one in another rack",
+        "All on the same node",
+        "All in the same rack",
+        "In three different datacenters"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-042",
+      "type": "truefalse",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "When a client reads a file, the data flows through the NameNode.",
+      "answer": false,
+      "explanation": "The NameNode only gives block locations; all data access goes directly to the DataNodes."
+    },
+    {
+      "id": "L03-043",
+      "type": "truefalse",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "HDFS Federation solves the NameNode fault tolerance problem.",
+      "answer": false,
+      "explanation": "Federation splits the namespace over several NameNodes for scalability, not fault tolerance."
+    },
+    {
+      "id": "L03-044",
+      "type": "mcq",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "How are replica writes done in HDFS?",
+      "explanation": "Pipelined writes make the best use of network bandwidth.",
+      "options": [
+        "The client writes all 3 replicas itself in parallel",
+        "Daisy chained (pipelined) from DataNode to DataNode",
+        "The NameNode copies them",
+        "Replicas are created at night"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L03-045",
+      "type": "mcq",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "Which access pattern does HDFS support?",
+      "explanation": "WORM design for scalability; applications must use only sequential writes.",
+      "options": [
+        "Write once, read many (no updates in place)",
+        "Random updates anywhere in a file",
+        "POSIX file locking",
+        "Small file transactions"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L03-046",
+      "type": "multi",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "Which systems run on top of HDFS according to the slides? (select all)",
+      "explanation": "Spark, HBase, MapReduce, Pig, Hive, Mahout, Lucene, Solr and Nutch.",
+      "options": [
+        "HBase",
+        "Spark",
+        "Hive and Pig",
+        "Lucene and Solr",
+        "Amazon Dynamo"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L03-047",
+      "type": "numeric",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "A single HDFS NameNode limits write-only workloads to about how many clients (Shvachko)?",
+      "answer": 10000.0,
+      "tolerance": 0.01,
+      "unit": "clients",
+      "explanation": "The NameNode scalability limit for write-only workloads is around 10,000 clients (K. V. Shvachko: HDFS scalability - the limits to growth)."
+    },
+    {
+      "id": "L03-048",
+      "type": "truefalse",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "HDFS is a POSIX compliant file system.",
+      "answer": false,
+      "explanation": "It is not POSIX, for scalability reasons."
+    },
+    {
+      "id": "L03-049",
+      "type": "short",
+      "topic": "3.9 HDFS - Hadoop Distributed File System",
+      "question": "Why does HDFS use large blocks and write-once-read-many?",
+      "answer": "It is built for batch processing of very large files with high bandwidth. Large blocks reduce metadata and seek overhead; WORM removes the need for updates in place and makes replication and scaling simple."
+    },
+    {
+      "id": "L03-050",
+      "type": "mcq",
+      "topic": "3.10 Hardware and network for Spark/Hadoop",
+      "question": "How much RAM is recommended as a minimum for Spark nodes in the slides?",
+      "explanation": "32 GB minimum, up to 256 GB is common, because Spark caches data in RAM.",
+      "options": [
+        "1 GB",
+        "4 GB",
+        "32 GB",
+        "1 TB"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L03-051",
+      "type": "truefalse",
+      "topic": "3.10 Hardware and network for Spark/Hadoop",
+      "question": "Spark and Hadoop are very sensitive to network latency.",
+      "answer": false,
+      "explanation": "They are fairly latency insensitive, but large shuffles need high bandwidth."
+    },
+    {
+      "id": "L03-052",
+      "type": "mcq",
+      "topic": "3.10 Hardware and network for Spark/Hadoop",
+      "question": "Which network speed is dominant for Spark/Hadoop clusters according to the slides?",
+      "explanation": "10 Gigabit Ethernet is dominant.",
+      "options": [
+        "100 Mbit Ethernet",
+        "1 Gigabit Ethernet",
+        "10 Gigabit Ethernet",
+        "InfiniBand only"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L03-053",
+      "type": "short",
+      "topic": "3.10 Hardware and network for Spark/Hadoop",
+      "question": "Why should a Spark or MapReduce program generate as little shuffle data as possible?",
+      "answer": "Shuffle data goes over the network (especially across racks), which is the expensive part. Small map output means little network traffic; large map output needs large bandwidth and slows the job."
+    },
+    {
+      "id": "L03-054",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Describe the HDFS architecture and its main design decisions, including its weaknesses.",
+      "answer": [
+        "One NameNode keeps metadata in memory (with log and snapshots); many DataNodes store blocks on 8-24 disks each.",
+        "Clients get block locations from the NameNode and read/write directly from/to DataNodes; replica writes are pipelined.",
+        "3x replication, rack-aware placement (local, same rack, other rack), 128 MB blocks, CRC32 checksums.",
+        "Write once read many, not POSIX; built for large files and high bandwidth batch access.",
+        "Weakness: single NameNode is a scalability limit (~10,000 clients for write-only workloads) and a single point of failure; Federation helps scalability only."
+      ],
+      "ref": "3.9 HDFS - Hadoop Distributed File System"
+    },
+    {
+      "id": "L03-055",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain the MapReduce phases and how combiners and partitioning affect performance.",
+      "answer": [
+        "Master/Job Tracker assigns M map and R reduce tasks.",
+        "Map reads 64-128 MB splits, writes (key, value) pairs to local disk partitioned into R parts by hash.",
+        "Shuffle: M x R transfers; reducers sort and group by key; Reduce writes one output file each.",
+        "Combiners (map-side reduce) shrink shuffle data when reduce is associative and commutative.",
+        "A custom partitioner can implement a distributed sort; generating little shuffle data is key for speed."
+      ],
+      "ref": "3.6 MapReduce phases in detail, 3.7 Combiners"
+    },
+    {
+      "id": "L03-056",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain broadcast variables, accumulators and closures in Spark, including typical mistakes.",
+      "answer": [
+        "Closures: functions plus referenced data are copied to workers; worker changes to variables are lost.",
+        "Broadcast variables: efficient way to send read-only data to all workers.",
+        "Accumulators: collect statistics; may double count when tasks are re-executed, so use only for statistics.",
+        "Typical bug: updating a global counter in foreach and expecting the driver to see it; use reduce/sum instead."
+      ],
+      "ref": "3.3 Broadcast variables and accumulators, 3.4 Buggy code misusing closures"
+    }
+  ]
+}

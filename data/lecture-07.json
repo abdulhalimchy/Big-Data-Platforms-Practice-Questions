@@ -1,0 +1,692 @@
+{
+  "lecture": 7,
+  "title": "NoSQL Cloud Datastores and Bloom Filters",
+  "summary": "The four groups of cloud datastores, eventual consistency and BASE, the RDBMS debate, NewSQL with Google Spanner, and Bloom filters: how they work, false positives, choosing m and k, and the worked 12 MB example.",
+  "questions": [
+    {
+      "id": "L07-001",
+      "type": "mcq",
+      "topic": "7.1 NoSQL / cloud datastores",
+      "question": "Which survey paper classifies scalable SQL and NoSQL datastores in the lecture?",
+      "explanation": "Cattell's survey lists the key features of cloud datastores.",
+      "options": [
+        "Rick Cattell, \"Scalable SQL and NoSQL Data Stores\" (2010)",
+        "Dean and Ghemawat, MapReduce (2004)",
+        "Brewer, CAP (2000)",
+        "Lamport, Part-Time Parliament (1998)"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-002",
+      "type": "multi",
+      "topic": "7.1 NoSQL / cloud datastores",
+      "question": "Which are key features of cloud datastores according to Cattell? (select all)",
+      "explanation": "No single system has all features, but these are the typical ones.",
+      "options": [
+        "Horizontal scaling of simple operations over many servers",
+        "Automatic replication and partitioning (sharding)",
+        "A simple call-level interface instead of SQL",
+        "A weaker concurrency model than ACID",
+        "Dynamic attributes (no fixed schema)",
+        "Mandatory global serializable transactions"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "L07-003",
+      "type": "truefalse",
+      "topic": "7.1 NoSQL / cloud datastores",
+      "question": "The term \"NoSQL\" is getting outdated because many cloud datastores now add some SQL support.",
+      "answer": true,
+      "explanation": "The original systems had no SQL; now some do."
+    },
+    {
+      "id": "L07-004",
+      "type": "mcq",
+      "topic": "7.2 Four groups of datastores",
+      "question": "Redis and Riak are examples of which group?",
+      "explanation": "Unique primary key -> value (often a binary blob).",
+      "options": [
+        "Key-value stores",
+        "Document stores",
+        "Extensible record stores",
+        "Scalable relational systems"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-005",
+      "type": "mcq",
+      "topic": "7.2 Four groups of datastores",
+      "question": "MongoDB, CouchDB and Amazon SimpleDB are:",
+      "explanation": "They store structured documents (think XML/JSON) with flexible indexing.",
+      "options": [
+        "Key-value stores",
+        "Document stores",
+        "Extensible record stores",
+        "Scalable relational systems"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L07-006",
+      "type": "mcq",
+      "topic": "7.2 Four groups of datastores",
+      "question": "Google BigTable and Apache HBase belong to which group?",
+      "explanation": "Write-optimized, CP, automatic sharding on primary key.",
+      "options": [
+        "Key-value stores",
+        "Document stores",
+        "Extensible record stores (\"BigTable clones\")",
+        "Scalable relational systems"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L07-007",
+      "type": "mcq",
+      "topic": "7.2 Four groups of datastores",
+      "question": "MySQL Cluster, VoltDB and Oracle RAC are:",
+      "explanation": "Sharded relational DBs with SQL and full ACID.",
+      "options": [
+        "Document stores",
+        "Key-value stores",
+        "Extensible record stores",
+        "Scalable relational systems (distributed databases)"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "L07-008",
+      "type": "mcq",
+      "topic": "7.2 Four groups of datastores",
+      "question": "How do many key-value stores shard data and add/remove servers elastically?",
+      "explanation": "Consistent hashing moves few keys when servers join or leave.",
+      "options": [
+        "Peer-to-peer distributed hash tables with consistent hashing",
+        "A single master with RAID",
+        "Two-phase commit",
+        "Bloom filters"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-009",
+      "type": "truefalse",
+      "topic": "7.2 Four groups of datastores",
+      "question": "Key-value stores are mostly AP designs.",
+      "answer": true,
+      "explanation": "Scalaris is an exception that supports local row-level transactions."
+    },
+    {
+      "id": "L07-010",
+      "type": "truefalse",
+      "topic": "7.2 Four groups of datastores",
+      "question": "Document stores usually focus on ultimate scalability rather than programmer productivity.",
+      "answer": false,
+      "explanation": "Document stores focus on programmer productivity, usually without transactions/ACID."
+    },
+    {
+      "id": "L07-011",
+      "type": "mcq",
+      "topic": "7.2 Four groups of datastores",
+      "question": "What should applications on scalable relational systems avoid for scalability?",
+      "explanation": "These require coordination between many servers.",
+      "options": [
+        "Joins across servers and global transactions",
+        "Primary keys",
+        "Indexes",
+        "Any SQL"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-012",
+      "type": "multi",
+      "topic": "7.2 Four groups of datastores",
+      "question": "Which statements about extensible record stores are true? (select all)",
+      "explanation": "BigTable clones: write-optimized, CP, flexible data model.",
+      "options": [
+        "They are write-optimized (reads are sacrificed for writes)",
+        "They are CP designs",
+        "They shard automatically on the primary key",
+        "They use last-write-wins"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L07-013",
+      "type": "short",
+      "topic": "7.2 Four groups of datastores",
+      "question": "Name the four groups of cloud datastores and one example of each.",
+      "answer": "Key-value stores (Redis, Riak), document stores (MongoDB, CouchDB), extensible record stores (BigTable, HBase) and scalable relational systems (MySQL Cluster, VoltDB, Oracle RAC)."
+    },
+    {
+      "id": "L07-014",
+      "type": "mcq",
+      "topic": "7.3 Eventual consistency / BASE",
+      "question": "What does BASE stand for?",
+      "explanation": "BASE is a synonym for eventual consistency; it values availability over consistency.",
+      "options": [
+        "Basically Available, Soft state, Eventually consistent",
+        "Batch, Atomic, Serializable, Exact",
+        "Basic ACID Storage Engine",
+        "Bounded Availability, Strong Eventual"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-015",
+      "type": "mcq",
+      "topic": "7.3 Eventual consistency / BASE",
+      "question": "Which system popularized the term \"eventually consistent\"?",
+      "explanation": "Dynamo is an AP system.",
+      "options": [
+        "Amazon Dynamo",
+        "Google Bigtable",
+        "MySQL",
+        "Zookeeper"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-016",
+      "type": "multi",
+      "topic": "7.3 Eventual consistency / BASE",
+      "question": "How do eventually consistent stores often auto-resolve some conflicts? (select all)",
+      "explanation": "Examples: Dynamo, Riak, Cassandra.",
+      "options": [
+        "Version numbers",
+        "CRDTs (Commutative Replicated Data Types)",
+        "Two-phase commit",
+        "Global locks"
+      ],
+      "answer": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L07-017",
+      "type": "short",
+      "topic": "7.3 Eventual consistency / BASE",
+      "question": "What does \"eventually consistent\" mean?",
+      "answer": "If no new updates are made, all replicas will eventually converge to the same value. In the meantime, reads may return stale or conflicting data. Availability is valued over consistency (BASE)."
+    },
+    {
+      "id": "L07-018",
+      "type": "multi",
+      "topic": "7.4 The RDBMS debate",
+      "question": "Which are arguments of RDBMS supporters? (select all)",
+      "explanation": "\"Forcing a schema\" is an opponents' argument.",
+      "options": [
+        "SQL is a convenient, expressive, declarative language",
+        "30 years of engineering, highly tuned",
+        "A standard schema and SQL give reusable skills",
+        "RDBMS force a schema on applications"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L07-019",
+      "type": "multi",
+      "topic": "7.4 The RDBMS debate",
+      "question": "Which are arguments of RDBMS opponents? (select all)",
+      "explanation": "Opponents also say primary key lookup is easier to learn than SQL.",
+      "options": [
+        "RDBMS vendors have not shown BigTable-like scalability",
+        "SQL makes it too easy to write expensive queries (big joins)",
+        "RDBMS hardware assumptions are obsolete (\"dinosaurs\")",
+        "SQL is a declarative language"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L07-020",
+      "type": "truefalse",
+      "topic": "7.4 The RDBMS debate",
+      "question": "The slides speculate that ACID RDBMS will stay dominant for applications like financial transactions.",
+      "answer": true,
+      "explanation": "ACID is needed there; the time of \"one size fits all\" is over elsewhere."
+    },
+    {
+      "id": "L07-021",
+      "type": "truefalse",
+      "topic": "7.4 The RDBMS debate",
+      "question": "According to the slides, one database type will soon fit all applications.",
+      "answer": false,
+      "explanation": "\"One size fits all\" is over; cloud datastores are here to stay."
+    },
+    {
+      "id": "L07-022",
+      "type": "multi",
+      "topic": "7.5 NewSQL - Google Cloud Spanner",
+      "question": "Which statements about Google Cloud Spanner are true? (select all)",
+      "explanation": "Spanner offers a fully consistent single global database image.",
+      "options": [
+        "It supports SQL",
+        "It provides ACID transactions across many servers globally",
+        "It uses Paxos for replication",
+        "It uses atomic clocks and GPS to synchronize server clocks",
+        "It is an eventually consistent AP store"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L07-023",
+      "type": "mcq",
+      "topic": "7.5 NewSQL - Google Cloud Spanner",
+      "question": "How long does a Spanner transaction wait (holding write locks) before committing?",
+      "explanation": "Waiting covers the uncertainty of the clocks so commit order matches real time.",
+      "options": [
+        "2 x the maximum clock drift",
+        "1 second",
+        "Until all replicas reply",
+        "No waiting at all"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-024",
+      "type": "multi",
+      "topic": "7.5 NewSQL - Google Cloud Spanner",
+      "question": "Which are open source alternatives to Spanner? (select all)",
+      "explanation": "Both are distributed SQL-style systems.",
+      "options": [
+        "CockroachDB",
+        "Apache Kudu",
+        "Redis",
+        "MongoDB"
+      ],
+      "answer": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "L07-025",
+      "type": "short",
+      "topic": "7.5 NewSQL - Google Cloud Spanner",
+      "question": "How does Google Spanner achieve globally consistent transactions?",
+      "answer": "Paxos replication, commit order from physical timestamps, clocks synchronized with atomic clocks and GPS, and each transaction waits 2x the maximum clock drift while holding write locks before committing."
+    },
+    {
+      "id": "L07-026",
+      "type": "mcq",
+      "topic": "7.6 Probabilistic data structures",
+      "question": "Why use probabilistic data structures?",
+      "explanation": "Bloom filters avoid disk I/O with a small RAM structure.",
+      "options": [
+        "They use RAM much more efficiently at the cost of some inaccuracy",
+        "They are always exact",
+        "They store data on disk",
+        "They replace transactions"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-027",
+      "type": "mcq",
+      "topic": "7.7 Motivating problem: cache on second access",
+      "question": "In the \"cache on second access\" problem, why not just use a hash table of all URLs?",
+      "explanation": "10 million URLs x 25 bytes = 250 MB; a Bloom filter needs only 12 MB for 0.8% false positives.",
+      "options": [
+        "It needs a lot of memory",
+        "It is too inaccurate",
+        "It cannot store strings",
+        "It is slower than a database"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-028",
+      "type": "truefalse",
+      "topic": "7.7 Motivating problem: cache on second access",
+      "question": "In the cache-on-second-access problem, a few false positives are acceptable if they save a lot of memory.",
+      "answer": true,
+      "explanation": "A false positive only means a page is cached on its first access."
+    },
+    {
+      "id": "L07-029",
+      "type": "mcq",
+      "topic": "7.8 How a Bloom filter works",
+      "question": "How is an item inserted into a Bloom filter with k hash functions?",
+      "explanation": "B[h_i(d)] = 1 for i = 0 ... k-1.",
+      "options": [
+        "Compute k hashes and set those k bits to 1",
+        "Store the item in a list",
+        "Set one random bit to 1",
+        "Set all bits to 0"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-030",
+      "type": "mcq",
+      "topic": "7.8 How a Bloom filter works",
+      "question": "A Bloom filter lookup finds that one of the k bits is 0. What is the answer?",
+      "explanation": "If the item had been inserted, all its bits would be 1.",
+      "options": [
+        "The item is definitely not in the set",
+        "The item is possibly in the set",
+        "The item is definitely in the set",
+        "The filter is corrupt"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-031",
+      "type": "mcq",
+      "topic": "7.8 How a Bloom filter works",
+      "question": "A Bloom filter lookup finds all k bits are 1. What is the answer?",
+      "explanation": "Other items may have set those bits.",
+      "options": [
+        "The item is definitely in the set",
+        "The item is possibly in the set (could be a false positive)",
+        "The item is definitely not in the set",
+        "The filter must be rebuilt"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L07-032",
+      "type": "truefalse",
+      "topic": "7.8 How a Bloom filter works",
+      "question": "A Bloom filter can give false negatives.",
+      "answer": false,
+      "explanation": "Bits are never reset, so an inserted item always finds all its bits set."
+    },
+    {
+      "id": "L07-033",
+      "type": "mcq",
+      "topic": "7.8 How a Bloom filter works",
+      "question": "Bloom filter with m = 8 bits, k = 2. After inserts, bits B[0], B[2], B[5] are 1. A URL hashes to (2, 6). Answer?",
+      "explanation": "Any 0 bit means \"not in set\".",
+      "options": [
+        "Definitely not seen before (B[6] = 0)",
+        "Possibly seen before",
+        "Definitely seen before",
+        "Cannot tell"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-034",
+      "type": "mcq",
+      "topic": "7.8 How a Bloom filter works",
+      "question": "Same filter (bits 0, 2, 5 set). yle.fi is seen for the first time and hashes to (0, 2). What happens?",
+      "explanation": "Both bits were set by other URLs (helsinki.fi and cnn.com).",
+      "options": [
+        "False positive: the filter says \"possibly seen\" and the page is cached on first access",
+        "Correct negative",
+        "The filter crashes",
+        "A false negative"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-035",
+      "type": "short",
+      "topic": "7.8 How a Bloom filter works",
+      "question": "Can a Bloom filter give a false negative? Why or why not?",
+      "answer": "No. Inserting an item sets all its k bits to 1 and bits are never reset, so a lookup of an inserted item always finds all bits set. Only false positives are possible."
+    },
+    {
+      "id": "L07-036",
+      "type": "mcq",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "What happens if k (number of hash functions) is too large?",
+      "explanation": "Each insert sets k bits; each lookup does k random memory accesses.",
+      "options": [
+        "The bit array fills with 1s quickly and every operation is slower",
+        "False positives disappear",
+        "The filter uses less memory",
+        "Deletes become possible"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-037",
+      "type": "mcq",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "What happens if k is too small (e.g. k = 1)?",
+      "explanation": "The best k is in between and depends on m and n.",
+      "options": [
+        "Frequent collisions (birthday paradox) cause many false positives",
+        "The filter becomes exact",
+        "Memory use explodes",
+        "Inserts fail"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-038",
+      "type": "mcq",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "Which formula gives the optimal number of hash functions?",
+      "explanation": "About 0.693 x m/n.",
+      "options": [
+        "k = (m / n) x ln 2",
+        "k = n / m",
+        "k = m x n",
+        "k = log2(m)"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-039",
+      "type": "mcq",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "Which formula approximates the false positive rate?",
+      "explanation": "Probability a bit is still 0 after n inserts is about e^(-kn/m); a false positive needs all k bits to be 1.",
+      "options": [
+        "p = (1 - e^(-kn/m))^k",
+        "p = k / m",
+        "p = n / m",
+        "p = e^(-k)"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-040",
+      "type": "numeric",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "10 million URLs and 12 MB (12 x 8 x 1024 x 1024 bits) for a Bloom filter. What is the optimal k (round to an integer)?",
+      "answer": 7.0,
+      "tolerance": 0.0,
+      "unit": "hash functions",
+      "explanation": "m = 100,663,296 bits, n = 10^7; k = 10.066 x 0.693 = 6.98 -> 7."
+    },
+    {
+      "id": "L07-041",
+      "type": "numeric",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "Same filter (m = 100,663,296 bits, n = 10,000,000, k = 7). What is the false positive rate in percent?",
+      "answer": 0.8,
+      "tolerance": 0.06,
+      "unit": "%",
+      "explanation": "kn/m = 0.695; e^-0.695 = 0.499; (1 - 0.499)^7 = 0.501^7 = 0.008 = 0.8%."
+    },
+    {
+      "id": "L07-042",
+      "type": "numeric",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "m = 1,000,000 bits, n = 100,000 items. What is the optimal k (rounded)?",
+      "answer": 7.0,
+      "tolerance": 0.0,
+      "unit": "hash functions",
+      "explanation": "(m/n) ln 2 = 10 x 0.693 = 6.93 -> 7."
+    },
+    {
+      "id": "L07-043",
+      "type": "numeric",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "m = 1,000,000 bits, n = 100,000, k = 7. False positive rate in percent?",
+      "answer": 0.82,
+      "tolerance": 0.06,
+      "unit": "%",
+      "explanation": "kn/m = 0.7; e^-0.7 = 0.497; (1 - 0.497)^7 = 0.503^7 = 0.0082 = 0.82%."
+    },
+    {
+      "id": "L07-044",
+      "type": "numeric",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "How much memory does a hash table of 10 million URLs of 25 bytes each need, in MB (1 MB = 1024 x 1024 bytes)?",
+      "answer": 238.0,
+      "tolerance": 0.02,
+      "unit": "MB",
+      "explanation": "25 x 10^7 = 250,000,000 bytes / 1,048,576 = 238 MB."
+    },
+    {
+      "id": "L07-045",
+      "type": "numeric",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "m = 8,000,000 bits, n = 1,000,000, k = 6. False positive rate in percent?",
+      "answer": 2.2,
+      "tolerance": 0.08,
+      "unit": "%",
+      "explanation": "kn/m = 0.75; e^-0.75 = 0.472; (1 - 0.472)^6 = 0.528^6 = 0.022 = 2.2%."
+    },
+    {
+      "id": "L07-046",
+      "type": "short",
+      "topic": "7.9 Avoiding false positives - choosing m and k",
+      "question": "Derive why the probability that a given bit is still 0 after n inserts is about e^(-kn/m).",
+      "answer": "One hash sets a given bit with probability 1/m, so it misses it with (1 - 1/m). With k hashes per item and n items there are kn independent chances: (1 - 1/m)^(kn), which is approximately e^(-kn/m)."
+    },
+    {
+      "id": "L07-047",
+      "type": "mcq",
+      "topic": "7.10 Bloom filters: pros and cons",
+      "question": "How can Bloom filters built in parallel on parts of the data be combined?",
+      "explanation": "This makes Bloom filters easy to build in parallel.",
+      "options": [
+        "Bitwise OR of the bit arrays (same m and hash functions)",
+        "Bitwise AND",
+        "Concatenation",
+        "They cannot be combined"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-048",
+      "type": "mcq",
+      "topic": "7.10 Bloom filters: pros and cons",
+      "question": "Which alternative to the Bloom filter supports deletions?",
+      "explanation": "Cuckoo filters (Fan et al.) are more efficient and allow deletes. Stable Bloom filters forget old items in streams.",
+      "options": [
+        "Cuckoo filter",
+        "Stable Bloom filter",
+        "HyperLogLog",
+        "Merkle tree"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L07-049",
+      "type": "truefalse",
+      "topic": "7.10 Bloom filters: pros and cons",
+      "question": "The basic Bloom filter supports deleting items.",
+      "answer": false,
+      "explanation": "Clearing bits could remove other items' bits and cause false negatives."
+    },
+    {
+      "id": "L07-050",
+      "type": "multi",
+      "topic": "7.10 Bloom filters: pros and cons",
+      "question": "Which are disadvantages of Bloom filters? (select all)",
+      "explanation": "No false negatives - that is one of their strengths.",
+      "options": [
+        "No delete in the basic version",
+        "k must be tuned for the expected number of items n",
+        "Large filters are not cache friendly",
+        "With user-generated data you may need slow cryptographic hashes",
+        "They can give false negatives"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L07-051",
+      "type": "short",
+      "topic": "7.10 Bloom filters: pros and cons",
+      "question": "How can a Bloom filter speed up a disk-based database?",
+      "answer": "Keep a small Bloom filter in RAM. If it says \"no\", skip the disk index/lookup completely. Only for \"maybe\" answers check the disk. This avoids most disk I/O for missing keys."
+    },
+    {
+      "id": "L07-052",
+      "type": "short",
+      "topic": "7.10 Bloom filters: pros and cons",
+      "question": "Why can't you delete items from a basic Bloom filter?",
+      "answer": "Bits are shared between items. Clearing an item's bits could also clear bits of other items, which would cause false negatives."
+    },
+    {
+      "id": "L07-053",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain how a Bloom filter works, why it has false positives but no false negatives, and how to choose m and k.",
+      "answer": [
+        "Bit array of m bits, all 0, and k hash functions.",
+        "Insert: set the k hashed positions to 1. Lookup: all k bits 1 -> possibly in set; any 0 -> definitely not.",
+        "False positives from collisions with other items' bits; no false negatives because bits are never reset.",
+        "Larger m reduces false positives; k too small = collisions, k too large = array fills and slower.",
+        "k_opt = (m/n) ln 2; p = (1 - e^(-kn/m))^k. Example: 12 MB, 10M URLs -> k = 7, p = 0.8% vs 238 MB hash table."
+      ],
+      "ref": "7.8 How a Bloom filter works, 7.9 Choosing m and k"
+    },
+    {
+      "id": "L07-054",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Describe the four groups of cloud datastores with examples and main properties.",
+      "answer": [
+        "Key-value stores (Redis, Riak, Scalaris, partly Cassandra): primary key -> blob, DHT + consistent hashing, mostly AP.",
+        "Document stores (SimpleDB, CouchDB, MongoDB): JSON/XML documents, flexible indexing, usually no ACID, programmer productivity.",
+        "Extensible record stores (BigTable, Megastore, HBase, Hypertable, partly Cassandra): write-optimized, CP, sharded on primary key.",
+        "Scalable relational (MySQL Cluster, VoltDB, Oracle RAC): SQL + ACID, sharded; avoid cross-server joins/global transactions."
+      ],
+      "ref": "7.2 Four groups of datastores"
+    },
+    {
+      "id": "L07-055",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Summarize the RDBMS vs NoSQL debate and where NewSQL systems like Spanner fit.",
+      "answer": [
+        "Supporters: RDBMS can scale if used well, SQL is expressive, decades of tuning, standard skills.",
+        "Opponents: no proven BigTable-like scale, schemas forced, easy to write expensive joins, old hardware assumptions.",
+        "Speculation: avoid long serializable global transactions; AP for low latency but harder to program; one size does not fit all; ACID stays for finance.",
+        "Spanner: SQL + global ACID, Paxos replication, atomic clocks + GPS, waits 2x max clock drift; open source CockroachDB, Kudu."
+      ],
+      "ref": "7.4 The RDBMS debate, 7.5 Google Cloud Spanner"
+    }
+  ]
+}

@@ -1,0 +1,745 @@
+{
+  "lecture": 9,
+  "title": "Amazon Dynamo, Eventual Consistency, Vector Clocks, Quorums and CRDTs",
+  "summary": "Dynamo's always-writable AP design: consistent hashing, ring replication, virtual nodes, hinted handoff, vector clocks, N/W/R quorums, last-write-wins risks, Merkle trees and gossip, Cassandra and Riak, CRDTs, programming hints and Jepsen testing.",
+  "questions": [
+    {
+      "id": "L09-001",
+      "type": "mcq",
+      "topic": "9.1 Amazon Dynamo overview",
+      "question": "Amazon Dynamo is a:",
+      "explanation": "It was built for the Amazon shopping cart (DeCandia et al., SOSP 2007).",
+      "options": [
+        "AP key-value store designed to be always writable",
+        "CP document store",
+        "CA relational database",
+        "CP extensible record store"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-002",
+      "type": "mcq",
+      "topic": "9.1 Amazon Dynamo overview",
+      "question": "When does Dynamo resolve conflicts between versions?",
+      "explanation": "Writes are always accepted; reads may return several versions to merge.",
+      "options": [
+        "At read time",
+        "At write time with locks",
+        "Never",
+        "Only at night"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-003",
+      "type": "truefalse",
+      "topic": "9.1 Amazon Dynamo overview",
+      "question": "Dynamo is based on a distributed hash table (DHT), like peer-to-peer systems.",
+      "answer": true,
+      "explanation": "Keys are spread over nodes with consistent hashing."
+    },
+    {
+      "id": "L09-004",
+      "type": "mcq",
+      "topic": "9.2 Consistent hashing",
+      "question": "What is the main advantage of consistent hashing?",
+      "explanation": "O(K/n) moved keys is essentially optimal.",
+      "options": [
+        "Elasticity: adding or removing a server moves only about K/n keys",
+        "It makes all data consistent",
+        "It needs no hash function",
+        "It sorts the keys"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-005",
+      "type": "numeric",
+      "topic": "9.2 Consistent hashing",
+      "question": "1,000,000 keys are spread over 10 servers with consistent hashing. About how many keys move when an 11th server is added?",
+      "answer": 90909.0,
+      "tolerance": 0.12,
+      "unit": "keys",
+      "explanation": "The new server takes about 1/11 of the keys: 1,000,000 / 11 = about 90,900 (order of K/n = 100,000)."
+    },
+    {
+      "id": "L09-006",
+      "type": "mcq",
+      "topic": "9.2 Consistent hashing",
+      "question": "With consistent hashing, which node stores key k?",
+      "explanation": "Nodes pick random ids on the ring; each key goes to its clockwise successor.",
+      "options": [
+        "The first node clockwise on the ring whose id is >= k",
+        "The node with the smallest id",
+        "A random node",
+        "The node closest in IP address"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-007",
+      "type": "mcq",
+      "topic": "9.2 Consistent hashing",
+      "question": "How large is the key space used in the lecture example?",
+      "explanation": "Node ids and keys are in 0 ... 2^128 - 1.",
+      "options": [
+        "16 bits",
+        "32 bits",
+        "128 bits (e.g. hashed with SHA-1)",
+        "1024 bits"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L09-008",
+      "type": "mcq",
+      "topic": "9.2 Consistent hashing",
+      "question": "Where does Dynamo store the 3 replicas of a key?",
+      "explanation": "3-way replication on the ring.",
+      "options": [
+        "On the responsible node and its two clockwise successors",
+        "On three random nodes",
+        "On the master and two slaves",
+        "In three datacenters always"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-009",
+      "type": "mcq",
+      "topic": "9.2 Consistent hashing",
+      "question": "Why does each Dynamo physical node run 10+ virtual nodes?",
+      "explanation": "Each virtual node has its own id on the ring.",
+      "options": [
+        "Better load balancing and smoother redistribution when nodes join or leave",
+        "To use more memory",
+        "To run Paxos",
+        "To avoid hashing"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-010",
+      "type": "truefalse",
+      "topic": "9.2 Consistent hashing",
+      "question": "Storing all 3 replicas on virtual nodes of the same physical machine still gives hardware redundancy.",
+      "answer": false,
+      "explanation": "It gives no hardware redundancy; Dynamo skips such nodes when choosing replicas."
+    },
+    {
+      "id": "L09-011",
+      "type": "truefalse",
+      "topic": "9.2 Consistent hashing",
+      "question": "In Dynamo all nodes know all node ids, so the right node can be found in O(1).",
+      "answer": true,
+      "explanation": "No multi-hop lookups as in Chord."
+    },
+    {
+      "id": "L09-012",
+      "type": "truefalse",
+      "topic": "9.2 Consistent hashing",
+      "question": "The Chord protocol is recommended as a correct, failure-proof design to copy.",
+      "answer": false,
+      "explanation": "Chord is buggy under node failures (Pamela Zave); the ring idea itself is still solid."
+    },
+    {
+      "id": "L09-013",
+      "type": "short",
+      "topic": "9.2 Consistent hashing",
+      "question": "Explain consistent hashing in a few sentences.",
+      "answer": "Node ids and keys are hashed into the same large space arranged as a ring. A key is stored on the first node clockwise from its hash. When a node joins or leaves, only the keys between it and its neighbour move, which is O(K/n) keys."
+    },
+    {
+      "id": "L09-014",
+      "type": "mcq",
+      "topic": "9.3 Data versioning and hinted handoff",
+      "question": "What is hinted handoff?",
+      "explanation": "This keeps writes going on both sides of a network partition.",
+      "options": [
+        "If a replica node is unreachable, another node stores the write for it and hands it back later",
+        "Passing leadership to another node",
+        "Sending hints to the client about which node to use",
+        "Moving tablets between servers"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-015",
+      "type": "truefalse",
+      "topic": "9.3 Data versioning and hinted handoff",
+      "question": "During a partition, Dynamo's put() returns before all replicas are updated.",
+      "answer": true,
+      "explanation": "Versioning later tells which versions are obsolete."
+    },
+    {
+      "id": "L09-016",
+      "type": "short",
+      "topic": "9.3 Data versioning and hinted handoff",
+      "question": "How does Dynamo keep accepting writes when a replica node is unreachable?",
+      "answer": "With sloppy quorums and hinted handoff: another healthy node accepts the write for the unreachable one, stores a hint, and hands the data back when the original node returns."
+    },
+    {
+      "id": "L09-017",
+      "type": "mcq",
+      "topic": "9.4 Vector clocks",
+      "question": "What is a vector clock?",
+      "explanation": "Used to detect whether one version descends from another or they are concurrent.",
+      "options": [
+        "A list of [server, counter] pairs recording which updates a version is derived from",
+        "A physical clock synchronized with GPS",
+        "A timestamp from the master",
+        "A counter of reads"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-018",
+      "type": "mcq",
+      "topic": "9.4 Vector clocks",
+      "question": "When does version A descend from (supersede) version B?",
+      "explanation": "Then B is obsolete and can be discarded.",
+      "options": [
+        "When every counter in A is >= the corresponding counter in B",
+        "When A has a later wall-clock time",
+        "When A was written by the leader",
+        "When A is larger in bytes"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-019",
+      "type": "mcq",
+      "topic": "9.4 Vector clocks",
+      "question": "D1 = ([Sx,1]) and D2 = ([Sx,1],[Sy,1]). What happens when the network heals?",
+      "explanation": "All of D2's counters are >= D1's.",
+      "options": [
+        "D2 supersedes D1 automatically",
+        "D1 wins",
+        "Conflict: the application must merge",
+        "Both are deleted"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-020",
+      "type": "mcq",
+      "topic": "9.4 Vector clocks",
+      "question": "D3 = ([Sx,2],[Sy,1]) and D4 = ([Sx,2],[Sz,1]). What is their relation?",
+      "explanation": "D3 has a y-counter D4 lacks and vice versa.",
+      "options": [
+        "Concurrent - the application must merge them",
+        "D3 supersedes D4",
+        "D4 supersedes D3",
+        "They are identical"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-021",
+      "type": "mcq",
+      "topic": "9.4 Vector clocks",
+      "question": "After the application merges D3 ([Sx,2],[Sy,1]) and D4 ([Sx,2],[Sz,1]) and server x writes the result, what is the new vector clock?",
+      "explanation": "It dominates both parents; x increments its own counter.",
+      "options": [
+        "([Sx,3],[Sy,1],[Sz,1])",
+        "([Sx,2],[Sy,1],[Sz,1])",
+        "([Sx,4])",
+        "([Sx,3])"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-022",
+      "type": "mcq",
+      "topic": "9.4 Vector clocks",
+      "question": "A = ([Sx,3],[Sy,1]) and B = ([Sx,2],[Sy,2]). Which wins?",
+      "explanation": "A is ahead in x, B is ahead in y.",
+      "options": [
+        "Neither - they conflict",
+        "A",
+        "B",
+        "The one with the latest timestamp"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-023",
+      "type": "truefalse",
+      "topic": "9.4 Vector clocks",
+      "question": "Dynamo's get() can return several concurrent versions, and the client must merge them.",
+      "answer": true,
+      "explanation": "Conflicts are resolved at read time."
+    },
+    {
+      "id": "L09-024",
+      "type": "short",
+      "topic": "9.4 Vector clocks",
+      "question": "Compare A = ([Sx,3],[Sy,2]) and B = ([Sx,2],[Sy,2]). Which can be discarded and why?",
+      "answer": "B can be discarded: every counter of A is >= B's (x: 3 >= 2, y: 2 >= 2), so A descends from B."
+    },
+    {
+      "id": "L09-025",
+      "type": "mcq",
+      "topic": "9.5 Conflicts and last-write-wins",
+      "question": "What does last write wins (LWW) do?",
+      "explanation": "It is cheap but can silently lose data.",
+      "options": [
+        "Keeps the version with the latest real-time timestamp and discards the other",
+        "Merges both versions",
+        "Asks the user",
+        "Keeps both forever"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-026",
+      "type": "truefalse",
+      "topic": "9.5 Conflicts and last-write-wins",
+      "question": "Last write wins is a safe default for data that is mutated concurrently.",
+      "answer": false,
+      "explanation": "LWW throws away concurrent updates instead of merging them."
+    },
+    {
+      "id": "L09-027",
+      "type": "truefalse",
+      "topic": "9.5 Conflicts and last-write-wins",
+      "question": "AP systems with concurrent writes will eventually have conflicts that cannot be merged automatically.",
+      "answer": true,
+      "explanation": "Unless the data type is a CRDT, the application must merge."
+    },
+    {
+      "id": "L09-028",
+      "type": "short",
+      "topic": "9.5 Conflicts and last-write-wins",
+      "question": "Why is last write wins dangerous?",
+      "answer": "It keeps only the version with the latest timestamp and silently discards the concurrent one instead of merging, so updates are lost (e.g. items added to a basket disappear)."
+    },
+    {
+      "id": "L09-029",
+      "type": "mcq",
+      "topic": "9.6 Read and write quorums (N, W, R)",
+      "question": "In Dynamo, what do N, W and R mean?",
+      "explanation": "Smaller W or R gives lower latency.",
+      "options": [
+        "N replicas, W replicas that must acknowledge a write, R replicas that must answer a read",
+        "N nodes, W workers, R reducers",
+        "N networks, W writes per second, R reads per second",
+        "Number of versions, writers, readers"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-030",
+      "type": "mcq",
+      "topic": "9.6 Read and write quorums (N, W, R)",
+      "question": "Which condition makes reads and writes overlap (consistent reads when nothing fails)?",
+      "explanation": "Then every read set shares at least one node with every write set.",
+      "options": [
+        "W + R > N",
+        "W + R < N",
+        "W = R",
+        "N > 2W"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-031",
+      "type": "numeric",
+      "topic": "9.6 Read and write quorums (N, W, R)",
+      "question": "N = 3 and W = 2. What is the smallest R that gives W + R > N?",
+      "answer": 2.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "explanation": "2 + 2 = 4 > 3."
+    },
+    {
+      "id": "L09-032",
+      "type": "numeric",
+      "topic": "9.6 Read and write quorums (N, W, R)",
+      "question": "N = 5 replicas and you want the fastest consistent reads with R = 1. What W is needed for W + R > N?",
+      "answer": 5.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "explanation": "W + 1 > 5 -> W = 5."
+    },
+    {
+      "id": "L09-033",
+      "type": "mcq",
+      "topic": "9.6 Read and write quorums (N, W, R)",
+      "question": "N = 3, W = 1, R = 3. What is the risk?",
+      "explanation": "W + R > N gives consistency only without failures and partitions.",
+      "options": [
+        "If the only node that got the write fails before replicating, the data is lost forever",
+        "Reads never return",
+        "Writes are blocked during partitions",
+        "Nothing - W + R > N guarantees safety"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-034",
+      "type": "truefalse",
+      "topic": "9.6 Read and write quorums (N, W, R)",
+      "question": "N = 3, W = 1, R = 1 gives consistent reads.",
+      "answer": false,
+      "explanation": "1 + 1 = 2 is not > 3; only eventual consistency."
+    },
+    {
+      "id": "L09-035",
+      "type": "mcq",
+      "topic": "9.7 Other Dynamo techniques (summary table from the paper)",
+      "question": "Which technique does Dynamo use to recover from permanent failures (sync divergent replicas)?",
+      "explanation": "Merkle trees (hash trees) find differing ranges efficiently.",
+      "options": [
+        "Anti-entropy using Merkle trees",
+        "Hinted handoff",
+        "Consistent hashing",
+        "Two-phase commit"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-036",
+      "type": "mcq",
+      "topic": "9.7 Other Dynamo techniques (summary table from the paper)",
+      "question": "How does Dynamo handle membership and failure detection?",
+      "explanation": "Gossip preserves symmetry and avoids a centralized registry.",
+      "options": [
+        "A gossip-based protocol",
+        "A central registry",
+        "Zookeeper",
+        "Paxos"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-037",
+      "type": "mcq",
+      "topic": "9.7 Other Dynamo techniques (summary table from the paper)",
+      "question": "Which technique gives Dynamo incremental scalability?",
+      "explanation": "Partitioning with consistent hashing.",
+      "options": [
+        "Consistent hashing",
+        "Vector clocks",
+        "Merkle trees",
+        "Sloppy quorum"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-038",
+      "type": "mcq",
+      "topic": "9.7 Other Dynamo techniques (summary table from the paper)",
+      "question": "Which techniques handle temporary failures in Dynamo?",
+      "explanation": "They keep high availability and durability when some replicas are down.",
+      "options": [
+        "Sloppy quorum and hinted handoff",
+        "Merkle trees",
+        "Last write wins",
+        "Major compaction"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-039",
+      "type": "truefalse",
+      "topic": "9.7 Other Dynamo techniques (summary table from the paper)",
+      "question": "Dynamo's local storage engine is based on MySQL.",
+      "answer": true,
+      "explanation": "The slides mention a MySQL-based local storage engine."
+    },
+    {
+      "id": "L09-040",
+      "type": "short",
+      "topic": "9.7 Other Dynamo techniques (summary table from the paper)",
+      "question": "What are Merkle trees used for in Dynamo?",
+      "answer": "Anti-entropy: replicas compare hash trees of their key ranges and only exchange the parts whose hashes differ, so a replica that was offline can be synchronized efficiently in the background."
+    },
+    {
+      "id": "L09-041",
+      "type": "mcq",
+      "topic": "9.8 Apache Cassandra and Riak",
+      "question": "How does Cassandra resolve conflicting versions?",
+      "explanation": "Cassandra has no vector clocks - dangerous for mutated data.",
+      "options": [
+        "Read repair: the version with the largest timestamp wins",
+        "Vector clocks",
+        "CRDTs only",
+        "Paxos for every write"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-042",
+      "type": "multi",
+      "topic": "9.8 Apache Cassandra and Riak",
+      "question": "Which statements about Cassandra are true? (select all)",
+      "explanation": "No vector clocks; read repair with largest timestamp.",
+      "options": [
+        "It was originally developed at Facebook",
+        "It uses a BigTable-like data model and SSTable-based storage",
+        "It supports configurable N, W, R quorums",
+        "It offers Paxos-based \"light transactions\" inside one partition",
+        "It uses vector clocks for conflict resolution"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L09-043",
+      "type": "multi",
+      "topic": "9.8 Apache Cassandra and Riak",
+      "question": "Which statements about Riak are true? (select all)",
+      "explanation": "LWW default is dangerous; vector clocks make custom merges easier.",
+      "options": [
+        "It is an AP key-value store",
+        "It uses last write wins by default",
+        "It supports vector clocks",
+        "It implements CRDTs",
+        "It is a CP BigTable clone"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L09-044",
+      "type": "mcq",
+      "topic": "9.8 Apache Cassandra and Riak",
+      "question": "What is ScyllaDB?",
+      "explanation": "Faster rewrite of Cassandra.",
+      "options": [
+        "A Cassandra clone written in C++",
+        "A Zookeeper replacement",
+        "A Bloom filter variant",
+        "A version of HDFS"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-045",
+      "type": "mcq",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "What is the key property of a CRDT?",
+      "explanation": "So concurrent updates can always be merged safely and automatically.",
+      "options": [
+        "Applying the same operations in any order gives the same final state",
+        "It needs a leader",
+        "It uses last write wins",
+        "It is only for counters"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-046",
+      "type": "mcq",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "Which data type is a CRDT?",
+      "explanation": "Increments commute.",
+      "options": [
+        "Increment-only counter",
+        "Set with add and remove",
+        "LWW register",
+        "Bank account with \"withdraw only if balance is enough\""
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-047",
+      "type": "mcq",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "Why is a set with add and remove NOT a CRDT?",
+      "explanation": "Order matters, so replicas could diverge.",
+      "options": [
+        "The result depends on the order: add, add, remove gives {} but add, remove, add gives {a}",
+        "Sets cannot be replicated",
+        "It needs too much memory",
+        "Remove is not allowed in databases"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-048",
+      "type": "numeric",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "A state-based increment-only counter CRDT on servers x, y, z has the state (4, 2, 7). What is the counter value?",
+      "answer": 13.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "explanation": "Value = sum of entries = 4 + 2 + 7."
+    },
+    {
+      "id": "L09-049",
+      "type": "numeric",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "A PN-counter has increments (3, 1, 2) and decrements (1, 0, 2). What is its value?",
+      "answer": 3.0,
+      "tolerance": 0.0,
+      "unit": "",
+      "explanation": "(3 + 1 + 2) - (1 + 0 + 2) = 6 - 3 = 3."
+    },
+    {
+      "id": "L09-050",
+      "type": "mcq",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "How does a state-based counter CRDT merge two states?",
+      "explanation": "Each server only increments its own entry, so max is safe even with repeated messages.",
+      "options": [
+        "Take the maximum of each server's entry",
+        "Add the two states",
+        "Keep the newest state",
+        "Take the minimum"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-051",
+      "type": "mcq",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "What does an operation-based CRDT need from the network?",
+      "explanation": "It can send less data than a state-based CRDT, but needs reliable delivery.",
+      "options": [
+        "Reliable delivery: no lost and no duplicated operations",
+        "Synchronized clocks",
+        "A Paxos leader",
+        "Nothing at all"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-052",
+      "type": "truefalse",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "CRDT updates made during a network outage are immediately visible to all replicas.",
+      "answer": false,
+      "explanation": "They become visible only after the network reconnects."
+    },
+    {
+      "id": "L09-053",
+      "type": "truefalse",
+      "topic": "9.9 CRDTs - Commutative Replicated Data Types",
+      "question": "CRDTs give strong eventual consistency, so in some applications a CP store can be replaced by an AP store.",
+      "answer": true,
+      "explanation": "Replicas merge without data loss when they reconnect."
+    },
+    {
+      "id": "L09-054",
+      "type": "multi",
+      "topic": "9.10 Programmer hints for AP datastores",
+      "question": "Which are the lecture's hints for programming AP datastores? (select all)",
+      "explanation": "Defaults like LWW can lose data.",
+      "options": [
+        "Use write once, read many data where possible",
+        "Do not use last write wins for mutated data",
+        "Use CRDTs if you must mutate data",
+        "Use a CP datastore for data types that cannot be CRDTs",
+        "Always use the default conflict resolution"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L09-055",
+      "type": "mcq",
+      "topic": "9.11 Testing cloud datastores (Jepsen)",
+      "question": "What is Jepsen?",
+      "explanation": "jepsen.io reports problems in Redis, MongoDB, Elasticsearch, Cassandra, Riak and others.",
+      "options": [
+        "A project that tests distributed databases under failures and finds data loss bugs",
+        "A Bloom filter library",
+        "A consistent hashing algorithm",
+        "Amazon's datastore"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-056",
+      "type": "mcq",
+      "topic": "9.11 Testing cloud datastores (Jepsen)",
+      "question": "Which Jepsen finding category applies to Riak and Cassandra in the slides?",
+      "explanation": "RabbitMQ tried to be AP and CP; Kafka was missing a CP option; etcd had fixed protocol bugs.",
+      "options": [
+        "Users naively using the default last write wins",
+        "Missing CP option",
+        "Fixed protocol bugs",
+        "Trying to be AP and CP at the same time"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L09-057",
+      "type": "truefalse",
+      "topic": "9.11 Testing cloud datastores (Jepsen)",
+      "question": "Jepsen found many bugs in MongoDB 4.2.6 and misleading use of \"ACID\".",
+      "answer": true,
+      "explanation": "The marketing claim was changed to \"distributed multi-document ACID transactions with snapshot isolation\"."
+    },
+    {
+      "id": "L09-058",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain consistent hashing and how Dynamo uses it, including replication and virtual nodes.",
+      "answer": [
+        "Keys and node ids hashed into a large ring (e.g. 128-bit); key stored on the first node clockwise.",
+        "Adding/removing a node moves only O(K/n) keys - optimal elasticity.",
+        "Dynamo: all nodes know the ring (O(1) lookup), replicate to the next two successors (N=3).",
+        "10+ virtual nodes per physical node for load balancing; replicas on distinct physical machines.",
+        "Hinted handoff and sloppy quorums handle temporary failures."
+      ],
+      "ref": "9.2 Consistent hashing, 9.3 Hinted handoff"
+    },
+    {
+      "id": "L09-059",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain vector clocks with one example of automatic resolution and one example of a conflict.",
+      "answer": [
+        "Vector clock = [server, counter] pairs; increments on each update by that server.",
+        "A descends from B if all counters in A >= B -> B obsolete.",
+        "Auto: D1 ([Sx,1]) vs D2 ([Sx,1],[Sy,1]) -> D2 wins.",
+        "Conflict: D3 ([Sx,2],[Sy,1]) vs D4 ([Sx,2],[Sz,1]) -> concurrent; returned to client; merged D5 ([Sx,3],[Sy,1],[Sz,1]).",
+        "Cheaper alternatives such as LWW lose data."
+      ],
+      "ref": "9.4 Vector clocks, 9.5 Last-write-wins"
+    },
+    {
+      "id": "L09-060",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "What are CRDTs? Show why a counter is a CRDT and an add/remove set is not, and give the hints for programming AP stores.",
+      "answer": [
+        "CRDTs: concurrent updates merge automatically because order of operations does not matter; strong eventual consistency.",
+        "Increment-only counter: state-based (per-server entries, merge with max, value = sum) or operation-based (reliable delivery).",
+        "PN-counter: two counters, value = inc - dec.",
+        "Add/remove set: different orders give {} or {a} -> not a CRDT; use a CP store.",
+        "Hints: write once read many; avoid LWW for mutated data; use CRDTs; use CP for non-CRDT data."
+      ],
+      "ref": "9.9 CRDTs, 9.10 Programmer hints for AP datastores"
+    },
+    {
+      "id": "L09-061",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain read and write quorums (N, W, R) in Dynamo and their limits.",
+      "answer": [
+        "N replicas; write waits for W acks, read for R answers.",
+        "W + R > N -> read and write sets overlap -> consistent reads when no failures/partitions.",
+        "Example N=3, W=2, R=2. Small W/R lower latency (e.g. W=1 fast writes).",
+        "Limits: with failures/partitions (sloppy quorum, hinted handoff) consistency is not guaranteed; N=3, W=1 can lose data if the only replica dies."
+      ],
+      "ref": "9.6 Read and write quorums (N, W, R)"
+    }
+  ]
+}

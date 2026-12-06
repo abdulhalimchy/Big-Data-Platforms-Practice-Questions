@@ -1,0 +1,616 @@
+{
+  "lecture": 4,
+  "title": "Fault Tolerant Storage: RAID, HDFS Replication and Erasure Codes",
+  "summary": "Building reliable storage from failing disks: RAID 0/1/5/6/10, small-write costs, rebuilds, the RAID write hole, ZFS/Btrfs, HDFS replication vs erasure coding, and unrecoverable read errors.",
+  "questions": [
+    {
+      "id": "L04-001",
+      "type": "mcq",
+      "topic": "4.1 Levels of storage fault tolerance (small to large)",
+      "question": "What is the average yearly disk replacement rate reported from the field in the lecture?",
+      "explanation": "Field reports show about a 3% average yearly replacement rate.",
+      "options": [
+        "0.03%",
+        "About 3%",
+        "About 30%",
+        "50%"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L04-002",
+      "type": "multi",
+      "topic": "4.1 Levels of storage fault tolerance (small to large)",
+      "question": "Which are levels of storage fault tolerance mentioned in the lecture? (select all)",
+      "explanation": "From small to large scale: RAID, datacenter replication/erasure coding, geographic replication.",
+      "options": [
+        "RAID inside servers and SAN/NAS hardware",
+        "Replication and/or erasure coding inside a datacenter (e.g. HDFS)",
+        "Geographic replication across datacenters (e.g. Amazon S3)",
+        "Writing data only once to a single disk"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "L04-003",
+      "type": "mcq",
+      "topic": "4.1 Levels of storage fault tolerance (small to large)",
+      "question": "What does IOPS mean?",
+      "explanation": "IOPS measures how many small random operations a device can do per second.",
+      "options": [
+        "I/O operations per second (small random reads/writes per second)",
+        "Input/output parity system",
+        "Megabytes per second of sequential reading",
+        "Instructions per second"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-004",
+      "type": "mcq",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Which RAID level provides no fault tolerance at all?",
+      "explanation": "RAID 0 is striping only; one disk failure loses all data.",
+      "options": [
+        "RAID 0",
+        "RAID 1",
+        "RAID 5",
+        "RAID 10"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-005",
+      "type": "mcq",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "How many disk failures can RAID 5 tolerate?",
+      "explanation": "RAID 5 uses one distributed parity block per stripe: n + 1 disks, 1 failure.",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "Half of the disks"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L04-006",
+      "type": "mcq",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "How many disk failures can RAID 6 tolerate?",
+      "explanation": "RAID 6 has two different distributed parity blocks: n + 2 disks, 2 failures.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "Any number"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L04-007",
+      "type": "mcq",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "How many disk failures can RAID 10 always tolerate (worst case)?",
+      "explanation": "Worst case: if both disks of one mirror pair fail, data is lost. Best case: one failure per pair.",
+      "options": [
+        "1",
+        "2",
+        "n",
+        "0"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-008",
+      "type": "numeric",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Worst case, how many disk I/O operations does one small random write need in RAID 5?",
+      "answer": 4.0,
+      "tolerance": 0.0,
+      "unit": "IOPS",
+      "explanation": "Read old data + read old parity, write new data + write new parity = 4."
+    },
+    {
+      "id": "L04-009",
+      "type": "numeric",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Worst case, how many disk I/O operations does one small random write need in RAID 6?",
+      "answer": 6.0,
+      "tolerance": 0.0,
+      "unit": "IOPS",
+      "explanation": "Read data + 2 parity blocks, write data + 2 parity blocks = 6."
+    },
+    {
+      "id": "L04-010",
+      "type": "numeric",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "How many disk writes does one small random write need in RAID 10?",
+      "answer": 2.0,
+      "tolerance": 0.0,
+      "unit": "IOPS",
+      "explanation": "The block is written to both disks of its mirror pair."
+    },
+    {
+      "id": "L04-011",
+      "type": "numeric",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "You have 8 disks of 4 TB in RAID 5. What is the usable capacity in TB?",
+      "answer": 28.0,
+      "tolerance": 0.0,
+      "unit": "TB",
+      "explanation": "n + 1 = 8, so n = 7 data disks x 4 TB = 28 TB."
+    },
+    {
+      "id": "L04-012",
+      "type": "numeric",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "You have 8 disks of 4 TB in RAID 6. What is the usable capacity in TB?",
+      "answer": 24.0,
+      "tolerance": 0.0,
+      "unit": "TB",
+      "explanation": "n + 2 = 8, so n = 6 data disks x 4 TB = 24 TB."
+    },
+    {
+      "id": "L04-013",
+      "type": "numeric",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "You have 8 disks of 4 TB in RAID 10. What is the usable capacity in TB?",
+      "answer": 16.0,
+      "tolerance": 0.0,
+      "unit": "TB",
+      "explanation": "Half of the space is used for mirrors: 8 x 4 / 2 = 16 TB."
+    },
+    {
+      "id": "L04-014",
+      "type": "numeric",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "10 disks of 8 TB in RAID 6. Usable capacity in TB?",
+      "answer": 64.0,
+      "tolerance": 0.0,
+      "unit": "TB",
+      "explanation": "10 - 2 = 8 data disks x 8 TB = 64 TB."
+    },
+    {
+      "id": "L04-015",
+      "type": "mcq",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "What is RAID 10?",
+      "explanation": "2n disks: mirror pairs that are striped together.",
+      "options": [
+        "A stripe of mirrored disk pairs",
+        "A mirror of two RAID 0 arrays with parity",
+        "RAID 1 with ten disks",
+        "RAID 5 with double parity"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-016",
+      "type": "mcq",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Why is a RAID 5 rebuild slow?",
+      "explanation": "Each missing block is recomputed from all remaining disks, and reads of missing blocks during rebuild also need n reads.",
+      "options": [
+        "All other n disks must be read to regenerate the lost disk",
+        "Only one disk can be read per day",
+        "The parity must be sent over the network",
+        "The array must be offline"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-017",
+      "type": "mcq",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Why do vendors recommend RAID 6 instead of RAID 5 for large SATA drives?",
+      "explanation": "A second failure (or URE) during a long RAID 5 rebuild would lose data.",
+      "options": [
+        "RAID 6 is faster for small writes",
+        "Rebuilds take long, and RAID 6 survives a second failure during the rebuild",
+        "RAID 6 uses less space",
+        "RAID 5 has no parity"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "L04-018",
+      "type": "mcq",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Which RAID level has the fastest rebuild?",
+      "explanation": "Just copy the data from the surviving disk of the mirror pair.",
+      "options": [
+        "RAID 5",
+        "RAID 6",
+        "RAID 10",
+        "RAID 0"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L04-019",
+      "type": "truefalse",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "RAID 1 halves the usable space and halves the write IOPS compared to two independent drives.",
+      "answer": true,
+      "explanation": "Every block is written twice."
+    },
+    {
+      "id": "L04-020",
+      "type": "truefalse",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "RAID 5 has good random read IOPS but poor small random write performance.",
+      "answer": true,
+      "explanation": "Reads are striped over all disks; small writes cost 4 I/Os."
+    },
+    {
+      "id": "L04-021",
+      "type": "multi",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Which statements about RAID 0 are true? (select all)",
+      "explanation": "Striping only - fast but any disk failure loses all data.",
+      "options": [
+        "It stripes data over many disks",
+        "It improves sequential and random reads and writes",
+        "It protects against one disk failure",
+        "It should only be used for scratch data that can be regenerated"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ]
+    },
+    {
+      "id": "L04-022",
+      "type": "short",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Compare RAID 5, RAID 6 and RAID 10 in one sentence each.",
+      "answer": "RAID 5: n+1 disks, survives 1 failure, very space efficient, 4 I/Os per small write, slow rebuild. RAID 6: n+2 disks, survives 2 failures, 6 I/Os per small write, slow rebuild. RAID 10: mirrored pairs striped, loses half the space, 2 I/Os per small write, fast rebuild, survives 1 failure worst case."
+    },
+    {
+      "id": "L04-023",
+      "type": "short",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "What is a hot spare and why is it recommended for RAID 5, 6 and 10?",
+      "answer": "An extra, unused disk already installed in the array. When a disk fails, the rebuild can start immediately and automatically, which shortens the dangerous period with reduced redundancy."
+    },
+    {
+      "id": "L04-024",
+      "type": "short",
+      "topic": "4.2 RAID levels (the core table - learn it!)",
+      "question": "Why can RAID 10 avoid the write hole without special hardware?",
+      "answer": "On an unclean shutdown it is enough to copy changed blocks from the master to the mirror (slave) drive. If the write order is guaranteed (master first, then mirror), there is no parity to get out of sync."
+    },
+    {
+      "id": "L04-025",
+      "type": "mcq",
+      "topic": "4.3 RAID usage scenarios",
+      "question": "Which RAID level is often chosen for databases?",
+      "explanation": "It has good small random write performance and quick rebuilds.",
+      "options": [
+        "RAID 0",
+        "RAID 5",
+        "RAID 6",
+        "RAID 10"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "L04-026",
+      "type": "mcq",
+      "topic": "4.3 RAID usage scenarios",
+      "question": "Which RAID level is typical for server boot disks and small installations?",
+      "explanation": "Simple mirroring of two disks.",
+      "options": [
+        "RAID 1",
+        "RAID 0",
+        "RAID 6",
+        "RAID 5"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-027",
+      "type": "truefalse",
+      "topic": "4.3 RAID usage scenarios",
+      "question": "RAID is a substitute for backups.",
+      "answer": false,
+      "explanation": "RAID does not protect against deleting files, software bugs, fire etc. RAID is no substitute for backups!"
+    },
+    {
+      "id": "L04-028",
+      "type": "truefalse",
+      "topic": "4.3 RAID usage scenarios",
+      "question": "RAID 5 and RAID 6 need special hardware (battery backed cache or UPS) to be safe against corruption on unclean shutdown, while RAID 1 and 10 can be made safe without it.",
+      "answer": true,
+      "explanation": "This is what the slides say about hardware RAID: RAID 5/6 have the write hole, while RAID 1/10 can avoid it with correct write ordering. (The exception is a file system like ZFS or Btrfs that controls the raw disks - it gives RAID 5/6-like protection without special hardware.)"
+    },
+    {
+      "id": "L04-029",
+      "type": "short",
+      "topic": "4.3 RAID usage scenarios",
+      "question": "Which RAID level would you choose for (a) temporary scratch data, (b) a database with many small random writes, (c) a large archive needing good protection with low overhead?",
+      "answer": "(a) RAID 0, (b) RAID 10, (c) RAID 6 (with battery backed cache/UPS or ZFS)."
+    },
+    {
+      "id": "L04-030",
+      "type": "mcq",
+      "topic": "4.4 The RAID write hole and how to avoid it",
+      "question": "What is the RAID 5 write hole?",
+      "explanation": "If a disk then fails, the wrong parity produces garbage data during rebuild.",
+      "options": [
+        "A power failure during a stripe update can leave parity that does not match the data",
+        "A hole in the disk surface",
+        "Losing two disks at the same time",
+        "Writing to the wrong disk"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-031",
+      "type": "multi",
+      "topic": "4.4 The RAID write hole and how to avoid it",
+      "question": "Which techniques avoid or reduce the write hole? (select all)",
+      "explanation": "All need some form of persistent logging/atomic updates or avoiding update in place.",
+      "options": [
+        "Battery backed cache in a hardware RAID controller",
+        "A UPS",
+        "A copy-on-write / log-structured file system such as ZFS or Btrfs",
+        "Never updating data in place (write once, read many)",
+        "Using RAID 0 instead"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "L04-032",
+      "type": "mcq",
+      "topic": "4.4 The RAID write hole and how to avoid it",
+      "question": "Who said \"Update in place is a poison apple\"?",
+      "explanation": "Jim Gray, the database pioneer.",
+      "options": [
+        "Jim Gray",
+        "Jeff Dean",
+        "Leslie Lamport",
+        "Eric Brewer"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-033",
+      "type": "mcq",
+      "topic": "4.4 The RAID write hole and how to avoid it",
+      "question": "How does ZFS provide RAID 5/6-like protection without special hardware?",
+      "explanation": "Never updating in place means a stripe is never half-updated.",
+      "options": [
+        "It controls the raw disks and uses a copy-on-write transactional object model with checksums",
+        "It uses battery backed cache",
+        "It only writes to one disk",
+        "It disables parity"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-034",
+      "type": "truefalse",
+      "topic": "4.4 The RAID write hole and how to avoid it",
+      "question": "HDFS avoids the stripe write problem because it does transactions only at file close and allows no stripe updates.",
+      "answer": true,
+      "explanation": "The central NameNode can do atomic, logged transactions on file system state."
+    },
+    {
+      "id": "L04-035",
+      "type": "short",
+      "topic": "4.4 The RAID write hole and how to avoid it",
+      "question": "Why do RAID 5/6 need a persistent transaction log, and where can it come from?",
+      "answer": "All drives in a stripe must be updated atomically; a crash in the middle leaves inconsistent parity. The log (as in database transactions) lets missing changes be replayed. It can come from a battery backed controller cache or from a log-structured/copy-on-write file system like ZFS or Btrfs."
+    },
+    {
+      "id": "L04-036",
+      "type": "mcq",
+      "topic": "4.5 Scaling up vs scaling out storage",
+      "question": "Why does scale-out storage still need replication across servers even if each server uses RAID?",
+      "explanation": "With hundreds of servers, server and controller failures are inevitable, so data must live on several servers.",
+      "options": [
+        "RAID does not protect against the failure of a whole server or the RAID controller",
+        "RAID is too fast",
+        "RAID cannot store large files",
+        "Servers never fail"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-037",
+      "type": "truefalse",
+      "topic": "4.5 Scaling up vs scaling out storage",
+      "question": "Large NAS/SAN systems (scaling up storage) are usually the cheapest option per TB.",
+      "answer": false,
+      "explanation": "They are not commodity and are very expensive per TB, but can still be best for modest needs."
+    },
+    {
+      "id": "L04-038",
+      "type": "mcq",
+      "topic": "4.6 HDFS design vs RAID",
+      "question": "HDFS block-level replication is most similar to which RAID level?",
+      "explanation": "Replication factor 2 is exactly a RAID 10 layout; HDFS normally uses 3 replicas.",
+      "options": [
+        "RAID 0",
+        "RAID 5",
+        "RAID 6",
+        "RAID 10"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "L04-039",
+      "type": "numeric",
+      "topic": "4.6 HDFS design vs RAID",
+      "question": "What is the storage overhead factor of 3-way replication in HDFS?",
+      "answer": 3.0,
+      "tolerance": 0.0,
+      "unit": "x",
+      "explanation": "Every byte is stored three times."
+    },
+    {
+      "id": "L04-040",
+      "type": "truefalse",
+      "topic": "4.6 HDFS design vs RAID",
+      "question": "RAID 6 is much more storage efficient than RAID 10.",
+      "answer": true,
+      "explanation": "RAID 6 loses only 2 disks to parity with wide stripes; RAID 10 loses half."
+    },
+    {
+      "id": "L04-041",
+      "type": "numeric",
+      "topic": "4.7 Erasure codes",
+      "question": "An erasure code uses 10 data blocks + 4 parity blocks. What is the storage overhead factor?",
+      "answer": 1.4,
+      "tolerance": 0.01,
+      "unit": "x",
+      "explanation": "(10 + 4) / 10 = 1.4x, and it tolerates any 4 lost blocks."
+    },
+    {
+      "id": "L04-042",
+      "type": "numeric",
+      "topic": "4.7 Erasure codes",
+      "question": "An erasure code stores 10 data blocks and 4 parity blocks. How many lost blocks (disk failures) can it tolerate?",
+      "answer": 4.0,
+      "tolerance": 0.0,
+      "unit": "blocks",
+      "explanation": "Any 4 of the 14 blocks can be lost."
+    },
+    {
+      "id": "L04-043",
+      "type": "mcq",
+      "topic": "4.7 Erasure codes",
+      "question": "Which erasure code is commonly used in RAID 6 and also for CD error correction?",
+      "explanation": "Reed-Solomon codes can recover any chosen number of missing blocks.",
+      "options": [
+        "Reed-Solomon",
+        "CRC-32",
+        "SHA-1",
+        "Bloom filter"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-044",
+      "type": "mcq",
+      "topic": "4.7 Erasure codes",
+      "question": "What is the main trade-off between replication and erasure coding?",
+      "explanation": "Same trade-off as RAID 10 vs RAID 6. HDFS-EC lets you choose per directory.",
+      "options": [
+        "Replication rebuilds fast but uses more space; erasure coding saves space but rebuilds slowly",
+        "Replication is cheaper and faster in every way",
+        "Erasure coding cannot tolerate failures",
+        "They are the same thing"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-045",
+      "type": "truefalse",
+      "topic": "4.7 Erasure codes",
+      "question": "HDFS-EC (HDFS 3.1) can be configured per directory.",
+      "answer": true,
+      "explanation": "You can choose replication for some data and erasure coding for other data."
+    },
+    {
+      "id": "L04-046",
+      "type": "mcq",
+      "topic": "4.8 Hard disk read errors (UREs)",
+      "question": "What is a URE?",
+      "explanation": "Consumer disks: at most 1 URE per 10^15 bits read.",
+      "options": [
+        "An Unrecoverable Read Error: the disk reports it cannot read a block",
+        "A disk that is unplugged",
+        "A RAID controller error",
+        "A network timeout"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-047",
+      "type": "mcq",
+      "topic": "4.8 Hard disk read errors (UREs)",
+      "question": "What is the typical URE specification of consumer disks?",
+      "explanation": "Consumer disks: 10^15; some enterprise disks: 10^16.",
+      "options": [
+        "1 per 10^9 bits",
+        "1 per 10^12 bits",
+        "1 per 10^15 bits",
+        "1 per 10^20 bits"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "L04-048",
+      "type": "mcq",
+      "topic": "4.8 Hard disk read errors (UREs)",
+      "question": "How does HDFS detect corrupted data?",
+      "explanation": "512 bytes is the smallest random read. ZFS and Btrfs use full file system checksums.",
+      "options": [
+        "A CRC32 checksum for every 512 bytes",
+        "A SHA-256 hash per file",
+        "Comparing all 3 replicas on every read",
+        "It does not detect corruption"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "L04-049",
+      "type": "short",
+      "topic": "4.8 Hard disk read errors (UREs)",
+      "question": "Why do large storage systems need extra checksums even though disks have their own error correction?",
+      "answer": "Consumer disks can give 1 unrecoverable read error per 10^15 bits, and large systems read far more than 10^15 bits during their lifetime. Extra checksums (e.g. HDFS CRC32 per 512 bytes, ZFS/Btrfs checksums) detect corrupt data so a good replica can be used."
+    },
+    {
+      "id": "L04-050",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Compare RAID 5, RAID 6 and RAID 10: fault tolerance, storage efficiency, small-write cost, rebuild and write hole. When would you use each?",
+      "answer": [
+        "RAID 5: n+1, 1 failure, loses one disk, 4 I/Os per small write, slow rebuild, write hole; minimum overhead with some protection.",
+        "RAID 6: n+2, 2 failures (one more during rebuild), loses two disks, 6 I/Os per small write, slow rebuild, write hole; good protection, recommended for large SATA disks.",
+        "RAID 10: mirrored pairs, 1 failure worst case, loses half, 2 I/Os per small write, fast rebuild, no write hole with write ordering; good for databases.",
+        "RAID 5/6 need battery backed cache/UPS or ZFS/Btrfs; RAID is no substitute for backups."
+      ],
+      "ref": "4.2 RAID levels, 4.3 RAID usage scenarios, 4.4 The RAID write hole"
+    },
+    {
+      "id": "L04-051",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Why do large systems like HDFS use software replication instead of hardware RAID, and when is erasure coding better?",
+      "answer": [
+        "At scale, whole servers and controllers fail; data must be replicated across servers anyway, so hardware RAID adds cost with little benefit.",
+        "HDFS replication ~ RAID 10: 3x space, fast rebuild by copying, CRC32 checksums.",
+        "Erasure coding ~ RAID 6: e.g. 10+4 = 1.4x overhead, tolerates 4 failures, but rebuild reads many blocks (slow).",
+        "Choose per data set (HDFS-EC per directory): hot data replicated, cold data erasure coded."
+      ],
+      "ref": "4.5 Scaling up vs scaling out storage, 4.6 HDFS design vs RAID, 4.7 Erasure codes"
+    },
+    {
+      "id": "L04-052",
+      "type": "essay",
+      "topic": "Essay questions (whole lecture)",
+      "question": "Explain the RAID write hole and the different ways to avoid it.",
+      "answer": [
+        "RAID 5/6 must update data and parity of a stripe atomically; power failure mid-update leaves wrong parity -> garbage on rebuild.",
+        "Fixes: battery backed cache / UPS; persistent transaction log (database technique); copy-on-write/log-structured file systems (ZFS, Btrfs) with checksums.",
+        "Avoid update in place altogether (WORM) - \"update in place is a poison apple\" (Jim Gray).",
+        "HDFS: NameNode logs transactions at file close, no stripe updates."
+      ],
+      "ref": "4.4 The RAID write hole and how to avoid it"
+    }
+  ]
+}
