@@ -55,7 +55,8 @@
       "topic": "6.1 ACID (traditional centralized databases)",
       "question": "\"Consistency\" means the same thing in ACID and in the CAP theorem.",
       "answer": false,
-      "explanation": "ACID: a transaction keeps the database valid. CAP: all nodes have a consistent view of the data."
+      "explanation": "ACID: a transaction keeps the database valid. CAP: all nodes have a consistent view of the data.",
+      "important": true
     },
     {
       "id": "L06-005",
@@ -111,7 +112,8 @@
         "Consensus is impossible with one failure",
         "2f + 1 servers tolerate f failures"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L06-009",
@@ -146,7 +148,8 @@
         1,
         2,
         3
-      ]
+      ],
+      "important": true
     },
     {
       "id": "L06-011",
@@ -167,7 +170,8 @@
         1,
         2,
         3
-      ]
+      ],
+      "important": true
     },
     {
       "id": "L06-012",
@@ -283,7 +287,8 @@
         "It asks a Paxos leader",
         "It deletes both baskets"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L06-020",
@@ -311,7 +316,8 @@
         "Displaying the inbox cache",
         "Searching old mail"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L06-022",
@@ -340,7 +346,8 @@
       "type": "short",
       "topic": "6.3 The CAP theorem",
       "question": "State the CAP theorem.",
-      "answer": "A distributed system cannot be Consistent (all nodes see the same data), Available (every request gets a response) and Partition tolerant (works despite message loss) at the same time. Brewer conjectured it in 2000; Gilbert and Lynch proved it in 2002."
+      "answer": "A distributed system cannot be Consistent (all nodes see the same data), Available (every request gets a response) and Partition tolerant (works despite message loss) at the same time. Brewer conjectured it in 2000; Gilbert and Lynch proved it in 2002.",
+      "important": true
     },
     {
       "id": "L06-026",
@@ -389,7 +396,8 @@
         "It uses vector clocks",
         "It cannot roll back"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L06-030",
@@ -404,7 +412,8 @@
       "type": "short",
       "topic": "6.4 Two-phase commit (2PC)",
       "question": "Describe two-phase commit and its main weakness.",
-      "answer": "A coordinator asks all cohorts to prepare and vote (phase 1); if all vote yes it tells them to commit, otherwise to roll back (phase 2). If the coordinator crashes permanently during phase 2, cohorts may block forever, so 2PC is not fault tolerant."
+      "answer": "A coordinator asks all cohorts to prepare and vote (phase 1); if all vote yes it tells them to commit, otherwise to roll back (phase 2). If the coordinator crashes permanently during phase 2, cohorts may block forever, so 2PC is not fault tolerant.",
+      "important": true
     },
     {
       "id": "L06-032",
@@ -432,7 +441,8 @@
         "Clocks are perfectly synchronized",
         "Processes lie about their votes"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L06-034",
@@ -485,7 +495,8 @@
       "answer": 5.0,
       "tolerance": 0.0,
       "unit": "servers",
-      "explanation": "2f + 1 = 5."
+      "explanation": "2f + 1 = 5.",
+      "important": true
     },
     {
       "id": "L06-039",
@@ -533,7 +544,8 @@
         "It never needs a leader",
         "It works with any number of failures"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L06-043",
@@ -638,7 +650,8 @@
         "Sorting writes",
         "Encrypting data"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L06-051",
@@ -688,7 +701,8 @@
         "When there are no clients",
         "Always"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L06-055",
@@ -731,7 +745,8 @@
         "AP: DNS, web caches, Git, Dynamo, Cassandra; very scalable, low latency, inconsistent data, needs merge code.",
         "Mixes: Amazon basket AP (union) + billing/inventory CP; Gmail read flags AP + sending CP; Hadoop app: NameNode CA + HBase CP + cache AP."
       ],
-      "ref": "6.2 CAP properties, 6.3 The CAP theorem"
+      "ref": "6.2 CAP properties, 6.3 The CAP theorem",
+      "important": true
     },
     {
       "id": "L06-059",
@@ -745,7 +760,8 @@
         "In practice termination happens quickly with very high probability.",
         "Hidden in coordination services: Chubby (Paxos), Zookeeper (Zab), etcd (Raft)."
       ],
-      "ref": "6.4 Two-phase commit, 6.5 FLP theorem, 6.6 Paxos, 6.7 Coordination systems"
+      "ref": "6.4 Two-phase commit, 6.5 FLP theorem, 6.6 Paxos, 6.7 Coordination systems",
+      "important": true
     },
     {
       "id": "L06-060",

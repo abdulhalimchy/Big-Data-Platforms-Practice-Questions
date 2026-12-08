@@ -16,7 +16,7 @@ import { TYPE_LABELS } from "@/lib/types";
 import { formatNumber, gradeMulti, gradeNumeric, numericRange, parseNumber } from "@/lib/grading";
 import { seededOrder } from "@/lib/shuffle";
 import { Rich } from "./Rich";
-import { BookIcon, RESULT_LABEL, StarIcon } from "./ui";
+import { BookIcon, FlagIcon, ImportantBadge, RESULT_LABEL } from "./ui";
 
 interface Props {
   question: Question;
@@ -32,6 +32,7 @@ export function QuestionCard({ question: q, record, onAnswer, bookmarked, onTogg
     <article className="card p-5 sm:p-7">
       <header className="mb-4 flex items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
+          {q.important && <ImportantBadge />}
           <span className="chip bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200">{TYPE_LABELS[q.type]}</span>
           {showLecture && <span className="chip bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">Lecture {q.lecture}</span>}
           <span className="text-slate-500 dark:text-slate-400">{q.topic}</span>
@@ -39,12 +40,12 @@ export function QuestionCard({ question: q, record, onAnswer, bookmarked, onTogg
         <button
           type="button"
           onClick={onToggleBookmark}
-          className={`rounded-lg p-1.5 transition ${bookmarked ? "text-amber-500" : "text-slate-400 hover:text-amber-500"}`}
+          className={`flex items-center gap-1 rounded-lg p-1.5 text-xs font-medium transition ${bookmarked ? "text-rose-600 dark:text-rose-400" : "text-slate-400 hover:text-rose-600"}`}
           aria-pressed={bookmarked}
           title={bookmarked ? "Remove from review list" : "Mark for review"}
         >
-          <StarIcon filled={bookmarked} />
-          <span className="sr-only">{bookmarked ? "Remove from review list" : "Mark for review"}</span>
+          <FlagIcon filled={bookmarked} />
+          <span className="hidden sm:inline">{bookmarked ? "Marked" : "Mark for review"}</span>
         </button>
       </header>
 

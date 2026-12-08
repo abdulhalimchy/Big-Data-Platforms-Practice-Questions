@@ -5,7 +5,10 @@ A frontend-only Next.js app for practising the Big Data Platforms exam, lecture 
 - **556 questions**: multiple choice, check-all-that-apply, true/false, calculations, short answers and essays
 - **Instant feedback** on quizzes: right or wrong, you see the correct answer, an explanation and a reference to the lecture section (the same section numbers as the PDF study guide)
 - **Short answers and essays**: write your answer, reveal the model answer, then rate yourself (Got it / Partly / Missed it). For essays you can tick the key points you covered
-- **Mark questions** with the ☆ star and review them later
+- **★ Most important**: 143 hand-picked key questions (about 14 per lecture), with their own practice page and a filter on every lecture
+- **Written practice** page: short-answer and essay questions lecture by lecture, with a practise mode and a "read all model answers" mode
+- **Cheat sheet** page: key facts and formulas for every lecture plus the answers to the ★ questions - printable / save as PDF
+- **Flag questions** for review and practise them later on the Review page
 - **Practice modes**: per lecture, per topic, only unanswered, only wrong/partly, only marked, in lecture order or shuffled, 10/20/40/all questions, plus a mixed quiz across lectures
 - **Progress is saved automatically** in your browser (localStorage). No database, no login, no server
 - **Reset** a single lecture, or all progress, whenever you want
@@ -47,6 +50,7 @@ data/
   lecture-01.json
   ...
   lecture-10.json
+  cheatsheet.json     # key facts and formulas per lecture
 ```
 
 Each file looks like this:
@@ -64,7 +68,8 @@ Each file looks like this:
       "question": "How many disk failures can RAID 6 tolerate?",
       "options": ["1", "2", "3", "Any number"],
       "answer": 1,                          // index of the correct option
-      "explanation": "RAID 6 has two different distributed parity blocks..."
+      "explanation": "RAID 6 has two different distributed parity blocks...",
+      "important": true                     // optional: shows the ★ and puts it on the cheat sheet
     }
   ]
 }
@@ -88,7 +93,7 @@ You can add your own questions: give each one a new unique `id`, then restart `n
 ## Project structure
 
 ```
-app/                  # routes: / (lectures), /lecture/[id], /mixed, /review
+app/                  # routes: / (lectures), /lecture/[id], /important, /written, /cheatsheet, /mixed, /review
 components/           # QuestionCard, PracticeSession, Practice (setup), Dashboard, ...
 lib/progress.ts       # localStorage progress store
 lib/grading.ts        # answer checking

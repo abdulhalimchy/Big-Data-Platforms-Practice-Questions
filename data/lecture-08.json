@@ -15,7 +15,8 @@
         "CA",
         "None"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L08-002",
@@ -51,7 +52,8 @@
         "It never reads data",
         "It uses RAID 0"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-005",
@@ -87,7 +89,8 @@
         "A graph of documents",
         "A key-value hash table without ordering"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-008",
@@ -120,7 +123,8 @@
         "Because BigTable cannot store dots",
         "To make keys shorter"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-010",
@@ -187,7 +191,8 @@
         "Only single-cell updates",
         "None"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-016",
@@ -216,7 +221,8 @@
         "A type of SSD",
         "A Chubby lock file"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-019",
@@ -254,7 +260,8 @@
         "It has a single master",
         "It runs on SSDs"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-022",
@@ -285,7 +292,8 @@
       "type": "short",
       "topic": "8.4 Tablets and SSTables",
       "question": "What is an SSTable and why is it immutable?",
-      "answer": "A persistent, ordered, immutable key-value file made of compressed 64 KB blocks plus an index (and optional Bloom filter). Immutability fits the write-once GFS, allows aggressive compression and Bloom filters, and means only sequential writes are needed."
+      "answer": "A persistent, ordered, immutable key-value file made of compressed 64 KB blocks plus an index (and optional Bloom filter). Immutability fits the write-once GFS, allows aggressive compression and Bloom filters, and means only sequential writes are needed.",
+      "important": true
     },
     {
       "id": "L08-025",
@@ -341,7 +349,8 @@
         "The Bloom filter",
         "Chubby"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-029",
@@ -369,7 +378,8 @@
         "Read the commit log only",
         "Ask all replicas and vote"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-031",
@@ -383,7 +393,8 @@
         "The SSTable is edited in place",
         "Deletes are not supported"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-032",
@@ -397,7 +408,8 @@
         "Electing a new master",
         "Writing the memtable to disk"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L08-033",
@@ -434,7 +446,8 @@
       "type": "short",
       "topic": "8.6 Write path, read path and compactions",
       "question": "Why are compactions needed in BigTable?",
-      "answer": "Continuous writes create more and more SSTables, so reads must check many files and get slower. Compaction merges SSTables (merge sort) to keep reads fast; a major compaction also removes tombstones and deleted data."
+      "answer": "Continuous writes create more and more SSTables, so reads must check many files and get slower. Compaction merges SSTables (merge sort) to keep reads fast; a major compaction also removes tombstones and deleted data.",
+      "important": true
     },
     {
       "id": "L08-037",
@@ -616,7 +629,8 @@
         "Compactions merge SSTables with sequential I/O; major compaction merges all and removes tombstones; LSM-tree design.",
         "Only sequential writes -> high write throughput; reads may touch several files -> slower random reads when data is not in DRAM."
       ],
-      "ref": "8.6 Write path, read path and compactions"
+      "ref": "8.6 Write path, read path and compactions",
+      "important": true
     },
     {
       "id": "L08-051",

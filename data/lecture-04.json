@@ -75,7 +75,8 @@
         "2",
         "Half of the disks"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L04-006",
@@ -89,7 +90,8 @@
         "3",
         "Any number"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L04-007",
@@ -103,7 +105,8 @@
         "n",
         "0"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L04-008",
@@ -113,7 +116,8 @@
       "answer": 4.0,
       "tolerance": 0.0,
       "unit": "IOPS",
-      "explanation": "Read old data + read old parity, write new data + write new parity = 4."
+      "explanation": "Read old data + read old parity, write new data + write new parity = 4.",
+      "important": true
     },
     {
       "id": "L04-009",
@@ -123,7 +127,8 @@
       "answer": 6.0,
       "tolerance": 0.0,
       "unit": "IOPS",
-      "explanation": "Read data + 2 parity blocks, write data + 2 parity blocks = 6."
+      "explanation": "Read data + 2 parity blocks, write data + 2 parity blocks = 6.",
+      "important": true
     },
     {
       "id": "L04-010",
@@ -143,7 +148,8 @@
       "answer": 28.0,
       "tolerance": 0.0,
       "unit": "TB",
-      "explanation": "n + 1 = 8, so n = 7 data disks x 4 TB = 28 TB."
+      "explanation": "n + 1 = 8, so n = 7 data disks x 4 TB = 28 TB.",
+      "important": true
     },
     {
       "id": "L04-012",
@@ -153,7 +159,8 @@
       "answer": 24.0,
       "tolerance": 0.0,
       "unit": "TB",
-      "explanation": "n + 2 = 8, so n = 6 data disks x 4 TB = 24 TB."
+      "explanation": "n + 2 = 8, so n = 6 data disks x 4 TB = 24 TB.",
+      "important": true
     },
     {
       "id": "L04-013",
@@ -163,7 +170,8 @@
       "answer": 16.0,
       "tolerance": 0.0,
       "unit": "TB",
-      "explanation": "Half of the space is used for mirrors: 8 x 4 / 2 = 16 TB."
+      "explanation": "Half of the space is used for mirrors: 8 x 4 / 2 = 16 TB.",
+      "important": true
     },
     {
       "id": "L04-014",
@@ -270,7 +278,8 @@
       "type": "short",
       "topic": "4.2 RAID levels (the core table - learn it!)",
       "question": "Compare RAID 5, RAID 6 and RAID 10 in one sentence each.",
-      "answer": "RAID 5: n+1 disks, survives 1 failure, very space efficient, 4 I/Os per small write, slow rebuild. RAID 6: n+2 disks, survives 2 failures, 6 I/Os per small write, slow rebuild. RAID 10: mirrored pairs striped, loses half the space, 2 I/Os per small write, fast rebuild, survives 1 failure worst case."
+      "answer": "RAID 5: n+1 disks, survives 1 failure, very space efficient, 4 I/Os per small write, slow rebuild. RAID 6: n+2 disks, survives 2 failures, 6 I/Os per small write, slow rebuild. RAID 10: mirrored pairs striped, loses half the space, 2 I/Os per small write, fast rebuild, survives 1 failure worst case.",
+      "important": true
     },
     {
       "id": "L04-023",
@@ -320,7 +329,8 @@
       "topic": "4.3 RAID usage scenarios",
       "question": "RAID is a substitute for backups.",
       "answer": false,
-      "explanation": "RAID does not protect against deleting files, software bugs, fire etc. RAID is no substitute for backups!"
+      "explanation": "RAID does not protect against deleting files, software bugs, fire etc. RAID is no substitute for backups!",
+      "important": true
     },
     {
       "id": "L04-028",
@@ -349,7 +359,8 @@
         "Losing two disks at the same time",
         "Writing to the wrong disk"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L04-031",
@@ -448,7 +459,8 @@
         "RAID 6",
         "RAID 10"
       ],
-      "answer": 3
+      "answer": 3,
+      "important": true
     },
     {
       "id": "L04-039",
@@ -476,7 +488,8 @@
       "answer": 1.4,
       "tolerance": 0.01,
       "unit": "x",
-      "explanation": "(10 + 4) / 10 = 1.4x, and it tolerates any 4 lost blocks."
+      "explanation": "(10 + 4) / 10 = 1.4x, and it tolerates any 4 lost blocks.",
+      "important": true
     },
     {
       "id": "L04-042",
@@ -584,7 +597,8 @@
         "RAID 10: mirrored pairs, 1 failure worst case, loses half, 2 I/Os per small write, fast rebuild, no write hole with write ordering; good for databases.",
         "RAID 5/6 need battery backed cache/UPS or ZFS/Btrfs; RAID is no substitute for backups."
       ],
-      "ref": "4.2 RAID levels, 4.3 RAID usage scenarios, 4.4 The RAID write hole"
+      "ref": "4.2 RAID levels, 4.3 RAID usage scenarios, 4.4 The RAID write hole",
+      "important": true
     },
     {
       "id": "L04-051",

@@ -8,7 +8,7 @@ import { shuffled } from "@/lib/shuffle";
 import { PracticeSession } from "./PracticeSession";
 import { ProgressBar } from "./ui";
 
-type SetFilter = "all" | "unanswered" | "wrong" | "bookmarked";
+type SetFilter = "all" | "important" | "unanswered" | "wrong" | "bookmarked";
 type Order = "inorder" | "shuffle";
 
 interface Props {
@@ -54,6 +54,7 @@ export function Practice({ pool, title, lectureChoice, showTopics, defaultOrder 
     if (s === "unanswered") return !a;
     if (s === "wrong") return !!a && (isBad(a.result) || a.result === "partly");
     if (s === "bookmarked") return !!progress.bookmarks[q.id];
+    if (s === "important") return !!q.important;
     return true;
   };
 
@@ -68,6 +69,7 @@ export function Practice({ pool, title, lectureChoice, showTopics, defaultOrder 
 
   const setCounts: Record<SetFilter, number> = {
     all: inLectures.length,
+    important: inLectures.filter((q) => q.important).length,
     unanswered: inLectures.filter((q) => matchesSet(q, "unanswered")).length,
     wrong: inLectures.filter((q) => matchesSet(q, "wrong")).length,
     bookmarked: inLectures.filter((q) => matchesSet(q, "bookmarked")).length,
@@ -98,9 +100,10 @@ export function Practice({ pool, title, lectureChoice, showTopics, defaultOrder 
   const effectiveFresh = set === "wrong" ? true : fresh;
   const setLabel: Record<SetFilter, string> = {
     all: "All questions",
+    important: "★ Most important",
     unanswered: "Not answered yet",
     wrong: "Wrong, missed or partly",
-    bookmarked: "Marked for review",
+    bookmarked: "Flagged for review",
   };
 
   return (
@@ -146,18 +149,22 @@ export function Practice({ pool, title, lectureChoice, showTopics, defaultOrder 
             <button type="button" className="btn-ghost text-xs" onClick={() => setTypes(TYPE_ORDER)}>
               All
             </button>
-            <button type="button" className="btn-ghost text-xs" onClick={() => setTypes(["mcq", "multi", "truefalse", "numeric"])}>
-              Quizzes only
-            </button>
-            <button type="button" className="btn-ghost text-xs" onClick={() => setTypes(["short", "essay"])}>
-              Written only
-            </button>
+            {(typeCounts.short || typeCounts.essay) && (typeCounts.mcq || typeCounts.truefalse || typeCounts.multi || typeCounts.numeric) ? (
+              <>
+                <button type="button" className="btn-ghost text-xs" onClick={() => setTypes(["mcq", "multi", "truefalse", "numeric"])}>
+                  Quizzes only
+                </button>
+                <button type="button" className="btn-ghost text-xs" onClick={() => setTypes(["short", "essay"])}>
+                  Written only
+                </button>
+              </>
+            ) : null}
           </div>
         </Field>
 
         <Field label="Which questions">
           <div className="flex flex-wrap gap-2">
-            {(Object.keys(setLabel) as SetFilter[]).map((s) => (
+            {(Object.keys(setLabel) as SetFilter[]).filter((s) => s !== "important" || setCounts.important > 0).map((s) => (
               <button key={s} type="button" aria-pressed={set === s} onClick={() => setSet(s)} className={`toggle ${set === s ? "toggle-on" : ""}`}>
                 {setLabel[s]} <span className="opacity-60">({setCounts[s]})</span>
               </button>
@@ -229,7 +236,10 @@ export function Practice({ pool, title, lectureChoice, showTopics, defaultOrder 
               return (
                 <li key={t} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:gap-4">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{t}</p>
+                    <p className="truncate text-sm font-medium">
+                      {t}
+                      {qs.some((q) => q.important) && <span className="ml-2 text-xs font-normal text-amber-600">★ {qs.filter((q) => q.important).length}</span>}
+                    </p>
                     <div className="mt-1.5 flex items-center gap-3">
                       <div className="w-40">
                         <ProgressBar total={st.total} good={st.good} partly={st.partly} bad={st.bad} />

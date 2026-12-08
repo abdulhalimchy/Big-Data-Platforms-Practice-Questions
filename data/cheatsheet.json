@@ -1,0 +1,171 @@
+{
+  "1": {
+    "facts": [
+      "NIST cloud definition: **5** essential characteristics (on-demand self-service, broad network access, resource pooling, rapid elasticity, measured service), **3** service models (SaaS, PaaS, IaaS), **4** deployment models (private, community, public, hybrid).",
+      "Large data centers give **economies of scale**: cheaper hardware, cooling, electricity, network, fewer admins per computer. Google Hamina (old Summa paper mill) is cooled with Baltic Sea water.",
+      "Clouds use **cheap commodity hardware**; reliability comes from **replication + fault tolerant software**.",
+      "**Moore's law**: transistor count doubles every 18-24 months. Clock speeds stopped growing (~2005, \"free lunch is over\") -> extra transistors become **more cores** -> software must be parallel.",
+      "**Dark silicon / power wall**: not all transistors can be powered at once. Answer: energy efficient hardware (GPGPU, ASICs like Google TPU).",
+      "**Scale out** (many cheap machines), not scale up. Scale out brings more failures and harder software -> solved by fault tolerant Big Data Platforms.",
+      "WSC: \"treat the datacenter itself as one massive warehouse-scale computer\".",
+      "Dean's numbers: L1 cache 0.5 ns, **memory 100 ns**, datacenter round trip 0.5 ms, **disk seek 10 ms** (100,000x memory).",
+      "Failures are normal: 1-5% of disks die per year; 10,000 servers with 30-year MTBF -> ~1 failure per day; ~1000 machine failures in a cluster's first year.",
+      "Big data: ~221 ZB in 2026 (IDC). Disk parallelism: 2 TB at 100 MB/s = 5.5 h on one disk, < 4 min on 100 disks.",
+      "MapReduce (Google, web index) -> Spark is replacing it. Both need GFS/HDFS. PySpark = Python interface to Spark."
+    ],
+    "formulas": [
+      "Amdahl: Speedup(N) = 1 / ((1 - P) + P/N); maximum = 1 / (1 - P)",
+      "P = 0.9, N = 10 -> 5.26; P = 0.95 -> max 20; P = 0.75 -> max 4"
+    ]
+  },
+  "2": {
+    "facts": [
+      "MapReduce: user writes only **side-effect free** Map and Reduce. Framework hides parallelization, synchronization, load balancing and fault tolerance.",
+      "Fault tolerance by **re-execution** of failed tasks; inputs stored in a fault tolerant distributed file system. Master schedules and re-executes.",
+      "Map -> (key, value) pairs; **Shuffle** groups by key (hashing); Reduce gets (key, list of values). Input splits 64-128 MB. Map output goes to **local disk**.",
+      "Word count \"Hello World Bye World\": map (World,1)(World,1) -> shuffle (World,(1,1)) -> reduce (World,2).",
+      "Spark: keeps data **in memory**, fast **iterative** algorithms. Claims up to 100x (RAM) / 10x (disk); independent tests 2.5-5x CPU-bound, MapReduce may sort faster on disks.",
+      "**RDD**: immutable, partitioned, recomputed from **lineage**. One thread per partition. Use 2-10x as many partitions as cores, each > 100 ms of work.",
+      "**Transformations are lazy** (build a DAG): map, filter, flatMap, reduceByKey, groupByKey, join, union, distinct... **Actions start work**: count, collect, take, reduce, first, countByKey, foreach, saveAsTextFile.",
+      "map = 1 output per input; flatMap = 0..many. reduceByKey function must be **associative + commutative** (local pre-aggregation saves network).",
+      "Functions are shipped as **closures**; worker changes to variables are lost - communicate through RDDs.",
+      "**Narrow** dependency (map, filter): pipelined, no network. **Wide** (groupByKey, sort, non co-partitioned join): **shuffle**. Stages are cut at wide dependencies.",
+      "Spark extensions: MLlib, Spark SQL, Spark Streaming / Structured Streaming, GraphX."
+    ],
+    "formulas": []
+  },
+  "3": {
+    "facts": [
+      "Spark SQL/DataFrames: parallel SQL for **analytics** (not real time). DataFrames have limited native operations -> the **SQL optimizer** can rewrite them; RDD code runs exactly as written.",
+      "MLlib: not the widest or fastest, but tightly integrated with Spark SQL. GraphFrames (not Spark core): Pregel BSP, PageRank, TriangleCount. GraphX: older RDD-based.",
+      "**Broadcast** = read-only data to all workers. **Accumulator** = statistics only (re-executed tasks may count twice).",
+      "Persistence levels: MEMORY_ONLY, MEMORY_AND_DISK, *_SER, DISK_ONLY, *_2 (two replicas), OFF_HEAP. persist() / unpersist().",
+      "MapReduce phases: (1) Master/**Job Tracker** (SPOF) (2) M map + R reduce workers (3) 64-128 MB splits (4) map output to local disk in **R partitions by hash** (5) shuffle **M x R** transfers, reducer sorts/groups (6) one output file per reducer.",
+      "Only communication = shuffle. Distributed sort via custom partitioner. **Combiner** = map-side reduce, only if associative + commutative (Spark always does it).",
+      "Hadoop (Doug Cutting, Java): \"**moving computation is cheaper than moving data**\" - run tasks on the node with the data, else same rack. Not replicated: Master/Job Tracker and NameNode.",
+      "**HDFS**: GFS clone, **3 replicas** (local, same rack, other rack), **128 MB** blocks, **write once read many**, not POSIX, high bandwidth not low latency.",
+      "**NameNode** = metadata in memory (log + snapshots); data goes directly to **DataNodes**; replica writes are pipelined. Federation = scalability, **not** fault tolerance. ~10,000 clients limit for write-only loads.",
+      "Hardware: 8-24 disks per node, 10 GbE, 32 GB+ RAM. Generate as little shuffle data as possible."
+    ],
+    "formulas": ["Shuffle file transfers = M x R"]
+  },
+  "4": {
+    "facts": [
+      "~3% of disks replaced per year. Levels: RAID (in servers), replication/erasure coding in a datacenter (HDFS), geo-replication (S3). IOPS = small random I/Os per second.",
+      "**RAID 0**: striping, no fault tolerance (scratch data). **RAID 1**: mirror, half space.",
+      "**RAID 5**: n+1 disks, 1 failure, small write = **4 IOPS**, slow rebuild (read all n disks). **RAID 6**: n+2, 2 failures, small write = **6 IOPS**.",
+      "**RAID 10**: stripe of mirror pairs, half space, small write = **2 IOPS**, fast rebuild, survives 1 failure worst case. Often used for databases.",
+      "Vendors recommend RAID 6 for large SATA disks (second failure during long rebuild). Use hot spares. **RAID is no substitute for backups!**",
+      "**Write hole** (RAID 5/6): power loss mid-stripe -> parity does not match data -> garbage on rebuild. Fixes: battery backed cache/UPS, persistent transaction log, ZFS/Btrfs (copy-on-write + checksums), never update in place.",
+      "Jim Gray: \"**Update in place is a poison apple**\". HDFS: transactions only at file close, no stripe updates.",
+      "Scale-out storage must replicate across servers anyway (server/controller failures) -> software replication (HDFS) instead of hardware RAID.",
+      "HDFS replication ~ **RAID 10** (+ CRC-32); 3x overhead. Erasure codes (Reed-Solomon) ~ **RAID 6**: e.g. 10+4 = 1.4x, tolerates 4. Trade-off: fast rebuild vs storage efficiency. HDFS-EC (3.1) per directory.",
+      "URE: consumer disks 1 per 10^15 bits, enterprise 1 per 10^16. HDFS: **CRC32 per 512 bytes**."
+    ],
+    "formulas": [
+      "Usable space: RAID 5 = n of n+1 disks; RAID 6 = n of n+2; RAID 1/10 = half",
+      "8 x 4 TB: RAID 5 = 28 TB, RAID 6 = 24 TB, RAID 10 = 16 TB",
+      "Erasure code overhead = (data + parity) / data"
+    ]
+  },
+  "5": {
+    "facts": [
+      "RAID 0 fails if **any** disk fails: failure rates add up (Poisson process).",
+      "RAID 5 rebuild of 16 TB with 1 URE per 10^15 bits -> 0.128 expected UREs (~12% risk of rebuild failure).",
+      "Flash: ~70% of enterprise capacity, **1000-10000x** HDD random IOPS, no moving parts, but **limited write endurance**.",
+      "Flash pages (e.g. 2 KB) are written; **blocks** (e.g. 128 KB) are erased; live data must be moved first. Erase cycles: QLC/TLC ~1000, MLC 1000-10000, SLC 100,000-1,000,000.",
+      "Wear levelling spreads writes; spare capacity reduces fragmentation; sustained write speed can drop. Write few bytes, use **TRIM**.",
+      "Latency: RAM 100 ns, flash 100,000 ns (1000x), disk seek 10,000,000 ns (100,000x).",
+      "**Hot** data (IOPS/TB) -> RAM; **warm** -> flash; **cold** (TB/IOPS) -> HDD; tape for backup. Data cools with age (Facebook f4).",
+      "RAM costs what HDD cost a decade earlier. Jim Gray: **Tape is Dead, Disk is Tape, Flash is Disk, RAM Locality is King**.",
+      "RAMCloud: even 99% RAM hits with disk misses = 100,099 ns. Problems: persistence/fast recovery, low-latency network and OS.",
+      "Bloom filters in RAM answer \"not in database\" without disk I/O."
+    ],
+    "formulas": [
+      "MTTF(RAID 0) = MTTF(disk) / number of disks: 300,000 h = 34.224 y; /16 = 2.14 years",
+      "Expected UREs = bits read x URE rate: 16 TB = 1.28 x 10^14 bits -> 0.128",
+      "Avg latency = hit x RAM + miss x storage: 0.99 x 100 + 0.01 x 10^7 = 100,099 ns; with flash 1,099 ns"
+    ]
+  },
+  "6": {
+    "facts": [
+      "**ACID**: Atomicity (all or nothing), Consistency (valid state to valid state), Isolation, Durability. ACID-C is **not** CAP-C.",
+      "**CAP**: Consistency (all nodes same view), Availability (every request answered), Partition tolerance (works despite message loss). Brewer 2000, proved by **Gilbert & Lynch 2002**. Choose two.",
+      "**CA** = centralized: single DB, LDAP, NFS, Svn, HDFS NameNode. **CP**: Bigtable, HBase, Chubby, Zookeeper (quorum/Paxos, unavailable for updates in partitions). **AP**: web caching, DNS, Git, AFS/Coda, Dynamo, Cassandra (needs merge code).",
+      "Mixes: Amazon basket AP (merge = union), billing/inventory CP; Gmail read flags AP, sending CP; Hadoop app: NameNode CA + HBase CP + cache AP.",
+      "**2PC**: coordinator + cohorts; voting then commit/rollback. Coordinator crash in completion phase -> cohorts **block forever** -> not fault tolerant.",
+      "**FLP** (1985): no algorithm always solves asynchronous consensus with even one crash; **can't tell failed from slow**. Solvable with bounded message delay.",
+      "**Paxos** (Lamport): correct if it terminates; terminates with very high probability. **2f + 1** servers, majority **f + 1**, leader + re-election.",
+      "Don't write consensus in application code - use **Chubby** (Paxos), **Zookeeper** (Zab), **etcd** (Raft, core of Kubernetes).",
+      "Zookeeper: znodes (file + directory, max **1 MB**, atomic), **ephemeral** znodes for failure detection, **watches** for notifications; writes via leader, acked by majority; reads may be stale -> **sync()**.",
+      "Read-mostly: more servers better. **> ~30% writes**: 3 servers best (bad for write-heavy loads)."
+    ],
+    "formulas": ["Paxos servers = 2f + 1; quorum = f + 1 (f = 1 -> 3, f = 2 -> 5, f = 3 -> 7)"]
+  },
+  "7": {
+    "facts": [
+      "Cattell features: horizontal scaling of simple operations, automatic replication/sharding, simple call interface, weaker concurrency than ACID, distributed indexes + RAM, dynamic attributes.",
+      "**Key-value**: Redis, Riak, Scalaris (DHT, mostly AP). **Document**: SimpleDB, CouchDB, MongoDB (productivity, no ACID). **Extensible record**: BigTable, Megastore, HBase, Hypertable (write optimized, CP). **Scalable relational**: MySQL Cluster, VoltDB, Oracle RAC (SQL + ACID).",
+      "Eventual consistency popularized by **Dynamo**; **BASE** = Basically Available, Soft state, Eventually consistent. Conflicts auto-resolved with version numbers or CRDTs.",
+      "Debate: supporters (SQL, 30 years of tuning, standard skills) vs opponents (no BigTable-like scale, forced schema, easy expensive joins, dinosaurs). One size no longer fits all; ACID stays for finance.",
+      "**Spanner** (NewSQL): SQL + global ACID, Paxos, atomic clocks + GPS, waits **2 x max clock drift** before commit. Open source: CockroachDB, Kudu.",
+      "**Bloom filter**: m bits, k hashes. Insert = set k bits. Lookup: all 1 -> **maybe**; any 0 -> **definitely not**. **No false negatives**.",
+      "k too small -> collisions; k too large -> array fills, slower. Combine filters with **bitwise OR**. No delete (Cuckoo filters can delete).",
+      "Example: 10 M URLs, 12 MB -> k = 7, false positive 0.8% vs 238 MB hash table."
+    ],
+    "formulas": [
+      "Optimal k = (m / n) x ln 2 ≈ 0.693 x m/n",
+      "False positive p ≈ (1 - e^(-kn/m))^k",
+      "m = 12 x 8 x 1024 x 1024 = 100,663,296 bits; n = 10^7 -> k = 6.98 ≈ 7; p ≈ 0.8%"
+    ]
+  },
+  "8": {
+    "facts": [
+      "BigTable: **CP**, on **GFS**, **only sequential writes**, write optimized; random reads that miss DRAM are slower than in an RDBMS.",
+      "Data model: sparse, distributed, persistent, multi-dimensional **sorted map**: (row, family:qualifier, timestamp) -> string. Row key max 64 KB.",
+      "Sorted and sharded by row key. Web Table: row = **reversed URL** (com.cnn.www); families \"contents\" (versions by timestamp) and \"anchor\" (incoming links).",
+      "Atomic updates to a **single row** only; no multi-row transactions.",
+      "**Tablet** = row range, unit of distribution, split at **1 GB**. **SSTable** = immutable sorted map, 64 KB compressed blocks + index + optional Bloom filter. Immutability enables compression and Bloom filters.",
+      "Chubby: one active master, bootstrap location (root tablet), tablet server discovery, schemas. Lookup: Chubby -> root tablet -> index tablets -> data tablet.",
+      "**Write**: commit log on GFS -> **memtable** -> when full, sorted and written as new SSTable. **Read**: memtable, then SSTables newest -> oldest (Bloom filters skip).",
+      "**Compaction** merges SSTables (merge sort, sequential I/O). Deletes = **tombstones**, removed only in a **major compaction**. Idea from the **LSM-tree** paper. Many deletes are bad.",
+      "Performance: random disk reads ~10x slower than random writes at scale; **scans** fastest. Good if working set fits DRAM.",
+      "**HBase**: HDFS (GFS), Zookeeper (Chubby), HFile (SSTable). Facebook Messages: 135 billion messages/month; AvatarNode for NameNode SPOF. LSM engines: LevelDB, RocksDB, MyRocks, Cassandra."
+    ],
+    "formulas": []
+  },
+  "9": {
+    "facts": [
+      "**Dynamo**: AP key-value store, always writable, DHT, consistent hashing, conflicts resolved **at read time**, vector clocks. Amazon shopping cart.",
+      "**Consistent hashing**: ring of node ids (e.g. 128-bit, SHA-1); key goes to first node clockwise with id >= key; join/leave moves only **O(K/n)** keys (optimal).",
+      "Dynamo: all nodes know the ring (O(1) lookup); replicas on node + **2 clockwise successors**; **10+ virtual nodes** per machine; never all replicas on one physical machine.",
+      "**Hinted handoff**: another node stores writes for an unreachable replica; writes continue on both sides of a partition.",
+      "**Vector clock** = [server, counter] pairs. A wins if all its counters >= B's; otherwise **concurrent** -> application merges. D3 ([Sx,2],[Sy,1]) vs D4 ([Sx,2],[Sz,1]) -> merged D5 ([Sx,3],[Sy,1],[Sz,1]).",
+      "**LWW** (last write wins, by timestamp) can **lose data**.",
+      "Quorums: N replicas, W write acks, R read answers. **W + R > N** -> consistent only **without failures/partitions** (N=3, W=1: data lost if the one node dies).",
+      "Other: sloppy quorum + hinted handoff (temporary failures), **Merkle trees** (anti-entropy), **gossip** (membership/failure detection), MySQL storage engine.",
+      "**Cassandra**: from Facebook, BigTable-like model, SSTables, N/W/R, Paxos light transactions, **no vector clocks**, read repair with largest timestamp. **Riak**: LWW default, vector clocks, CRDTs.",
+      "**CRDT**: operations in any order give the same result. Counter yes (state-based: per-server max, sum; op-based: reliable delivery). PN-counter = inc - dec. **Set with add + remove is NOT a CRDT**.",
+      "Hints: write once read many; avoid LWW; use CRDTs; use CP for non-CRDT data. Jepsen finds data loss (Riak/Cassandra LWW defaults, MongoDB 4.2.6)."
+    ],
+    "formulas": [
+      "Consistent hashing: keys moved ≈ K / n",
+      "Consistent reads (no failures) if W + R > N",
+      "PN-counter value = sum(increments) - sum(decrements)"
+    ]
+  },
+  "10": {
+    "facts": [
+      "Open source clones: EC2 -> OpenStack Compute; EBS -> Ceph Block; S3 -> Ceph Object Gateway / Swift; Kinesis -> Kafka; GFS -> HDFS; MapReduce -> Hadoop/Spark; Bigtable/Spanner/Dremel -> HBase/Cassandra/Hive/Impala/Spark SQL/Presto; Chubby -> Zookeeper/etcd.",
+      "Amazon forks open source (OpenSearch). Open Compute: open data center designs (Facebook). Google: \"luxury of embarrassing parallelism\".",
+      "Storage types: node local disks (SPOF), **network block devices** (EBS, Ceph), **POSIX** (NFS, Lustre - single metadata server, rarely used), **WORM DFS** (GFS, HDFS; HopsFS), **object storage** (S3, Swift, Ceph: buckets, ids, REST).",
+      "**S3**: geo-replicated (>= 2 datacenters), **11 nines** durability, 99.99% availability, strongly consistent since **Dec 2020**, but concurrent writes = **LWW**, no locks or multi-key transactions -> **AP**; use WORM.",
+      "Data warehouse: **bronze** (raw + history), **silver** (cleaned), **gold** (aggregates, ML features). Keep history to fix bugs.",
+      "**Delta Lake**: ACID tables on S3/Azure/ADLS/HDFS, streaming (seconds), GDPR deletes, audit logs; on S3 concurrent writers need external locking.",
+      "Streaming: Structured Streaming, Flink, Dataflow, Azure Stream Analytics, Beam. Needs pub/sub: **Kafka** (many partitions, each with its own leader; Zookeeper/KRaft for config), Kinesis, Event Hub.",
+      "**Lambda architecture**: batch layer (exact, high latency, exactly once, CP, master data) + speed layer (approximate, low latency, at least once, AP, e.g. Storm) + serving layer -> eventual accuracy.",
+      "Approximation: approx_count_distinct() = **HyperLogLog++**; also quantiles, frequent items, count-min sketch, Bloom filters, stratified sampling. **Algebird**: sketches combined with associative ops (**monoids**)."
+    ],
+    "formulas": []
+  }
+}

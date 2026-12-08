@@ -5,7 +5,7 @@ import type { Question } from "@/lib/types";
 import { TYPE_LABELS } from "@/lib/types";
 import { isBad, toggleBookmark, useProgress } from "@/lib/progress";
 import { Practice } from "./Practice";
-import { RESULT_LABEL, RESULT_STYLE, StarIcon } from "./ui";
+import { FlagIcon, ImportantBadge, RESULT_LABEL, RESULT_STYLE } from "./ui";
 
 type Tab = "bookmarked" | "wrong";
 
@@ -25,7 +25,7 @@ export function ReviewView({ questions }: { questions: Question[] }) {
     <div className="space-y-6">
       <div>
         <h1 className="mb-1 text-2xl font-bold sm:text-3xl">Review</h1>
-        <p className="text-slate-600 dark:text-slate-300">Questions you marked with a star, and questions you got wrong, missed or only partly right - across all lectures.</p>
+        <p className="text-slate-600 dark:text-slate-300">Questions you flagged for review, and questions you got wrong, missed or only partly right - across all lectures.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -39,7 +39,7 @@ export function ReviewView({ questions }: { questions: Question[] }) {
 
       {list.length === 0 ? (
         <div className="card p-8 text-center text-slate-600 dark:text-slate-300">
-          {tab === "wrong" ? "Nothing to review yet - wrong or partly correct answers will appear here." : "No marked questions yet. Use the ☆ star on any question to add it here."}
+          {tab === "wrong" ? "Nothing to review yet - wrong or partly correct answers will appear here." : "No marked questions yet. Use the flag (Mark for review) on any question to add it here."}
         </div>
       ) : practising ? (
         <Practice
@@ -61,6 +61,7 @@ export function ReviewView({ questions }: { questions: Question[] }) {
                 <li key={q.id} className="card flex items-start gap-3 p-4">
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                      {q.important && <ImportantBadge compact />}
                       <span className="font-semibold text-teal-700 dark:text-teal-400">Lecture {q.lecture}</span>
                       <span>{q.topic}</span>
                       <span>· {TYPE_LABELS[q.type]}</span>
@@ -71,10 +72,10 @@ export function ReviewView({ questions }: { questions: Question[] }) {
                   <button
                     type="button"
                     onClick={() => toggleBookmark(q.id)}
-                    className={progress.bookmarks[q.id] ? "text-amber-500" : "text-slate-400 hover:text-amber-500"}
+                    className={progress.bookmarks[q.id] ? "text-rose-600" : "text-slate-400 hover:text-rose-600"}
                     title={progress.bookmarks[q.id] ? "Remove mark" : "Mark for review"}
                   >
-                    <StarIcon filled={!!progress.bookmarks[q.id]} />
+                    <FlagIcon filled={!!progress.bookmarks[q.id]} />
                   </button>
                 </li>
               );

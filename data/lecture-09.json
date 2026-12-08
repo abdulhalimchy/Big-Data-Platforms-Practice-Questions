@@ -51,7 +51,8 @@
         "It needs no hash function",
         "It sorts the keys"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-005",
@@ -61,7 +62,8 @@
       "answer": 90909.0,
       "tolerance": 0.12,
       "unit": "keys",
-      "explanation": "The new server takes about 1/11 of the keys: 1,000,000 / 11 = about 90,900 (order of K/n = 100,000)."
+      "explanation": "The new server takes about 1/11 of the keys: 1,000,000 / 11 = about 90,900 (order of K/n = 100,000).",
+      "important": true
     },
     {
       "id": "L09-006",
@@ -103,7 +105,8 @@
         "On the master and two slaves",
         "In three datacenters always"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-009",
@@ -148,7 +151,8 @@
       "type": "short",
       "topic": "9.2 Consistent hashing",
       "question": "Explain consistent hashing in a few sentences.",
-      "answer": "Node ids and keys are hashed into the same large space arranged as a ring. A key is stored on the first node clockwise from its hash. When a node joins or leaves, only the keys between it and its neighbour move, which is O(K/n) keys."
+      "answer": "Node ids and keys are hashed into the same large space arranged as a ring. A key is stored on the first node clockwise from its hash. When a node joins or leaves, only the keys between it and its neighbour move, which is O(K/n) keys.",
+      "important": true
     },
     {
       "id": "L09-014",
@@ -162,7 +166,8 @@
         "Sending hints to the client about which node to use",
         "Moving tablets between servers"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-015",
@@ -205,7 +210,8 @@
         "When A was written by the leader",
         "When A is larger in bytes"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-019",
@@ -233,7 +239,8 @@
         "D4 supersedes D3",
         "They are identical"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-021",
@@ -247,7 +254,8 @@
         "([Sx,4])",
         "([Sx,3])"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-022",
@@ -298,7 +306,8 @@
       "topic": "9.5 Conflicts and last-write-wins",
       "question": "Last write wins is a safe default for data that is mutated concurrently.",
       "answer": false,
-      "explanation": "LWW throws away concurrent updates instead of merging them."
+      "explanation": "LWW throws away concurrent updates instead of merging them.",
+      "important": true
     },
     {
       "id": "L09-027",
@@ -341,7 +350,8 @@
         "W = R",
         "N > 2W"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-031",
@@ -375,7 +385,8 @@
         "Writes are blocked during partitions",
         "Nothing - W + R > N guarantees safety"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-034",
@@ -536,7 +547,8 @@
         "It uses last write wins",
         "It is only for counters"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-046",
@@ -564,7 +576,8 @@
         "It needs too much memory",
         "Remove is not allowed in databases"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L09-048",
@@ -584,7 +597,8 @@
       "answer": 3.0,
       "tolerance": 0.0,
       "unit": "",
-      "explanation": "(3 + 1 + 2) - (1 + 0 + 2) = 6 - 3 = 3."
+      "explanation": "(3 + 1 + 2) - (1 + 0 + 2) = 6 - 3 = 3.",
+      "important": true
     },
     {
       "id": "L09-050",
@@ -698,7 +712,8 @@
         "10+ virtual nodes per physical node for load balancing; replicas on distinct physical machines.",
         "Hinted handoff and sloppy quorums handle temporary failures."
       ],
-      "ref": "9.2 Consistent hashing, 9.3 Hinted handoff"
+      "ref": "9.2 Consistent hashing, 9.3 Hinted handoff",
+      "important": true
     },
     {
       "id": "L09-059",
@@ -712,7 +727,8 @@
         "Conflict: D3 ([Sx,2],[Sy,1]) vs D4 ([Sx,2],[Sz,1]) -> concurrent; returned to client; merged D5 ([Sx,3],[Sy,1],[Sz,1]).",
         "Cheaper alternatives such as LWW lose data."
       ],
-      "ref": "9.4 Vector clocks, 9.5 Last-write-wins"
+      "ref": "9.4 Vector clocks, 9.5 Last-write-wins",
+      "important": true
     },
     {
       "id": "L09-060",
@@ -726,7 +742,8 @@
         "Add/remove set: different orders give {} or {a} -> not a CRDT; use a CP store.",
         "Hints: write once read many; avoid LWW for mutated data; use CRDTs; use CP for non-CRDT data."
       ],
-      "ref": "9.9 CRDTs, 9.10 Programmer hints for AP datastores"
+      "ref": "9.9 CRDTs, 9.10 Programmer hints for AP datastores",
+      "important": true
     },
     {
       "id": "L09-061",

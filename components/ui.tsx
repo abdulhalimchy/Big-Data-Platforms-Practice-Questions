@@ -82,3 +82,22 @@ export function BookIcon() {
     </svg>
   );
 }
+
+/** Personal "mark for review" flag */
+export function FlagIcon({ filled, className = "h-5 w-5" }: { filled: boolean; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth={1.8} aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M5 21V4m0 0h11.5l-1.8 4 1.8 4H5" />
+    </svg>
+  );
+}
+
+/** Badge for the most important exam questions */
+export function ImportantBadge({ compact }: { compact?: boolean }) {
+  return (
+    <span className="chip inline-flex items-center gap-1 bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200" title="One of the most important questions for the exam">
+      <StarIcon filled className="h-3.5 w-3.5" />
+      {!compact && "Most important"}
+    </span>
+  );
+}

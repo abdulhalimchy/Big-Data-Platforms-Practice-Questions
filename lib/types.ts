@@ -7,6 +7,8 @@ interface Base {
   topic: string;
   /** Optional more precise reference (used by essays that span several sections) */
   ref?: string;
+  /** One of the most important questions for the exam */
+  important?: boolean;
   question: string;
   explanation?: string;
   lecture: number;
@@ -49,6 +51,11 @@ export type Question =
   | NumericQuestion
   | ShortQuestion
   | EssayQuestion;
+
+export interface CheatSheetEntry {
+  facts: string[];
+  formulas: string[];
+}
 
 export interface Lecture {
   lecture: number;

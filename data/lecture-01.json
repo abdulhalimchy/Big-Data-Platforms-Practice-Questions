@@ -52,7 +52,8 @@
         3,
         4,
         6
-      ]
+      ],
+      "important": true
     },
     {
       "id": "L01-004",
@@ -115,7 +116,8 @@
         1,
         3,
         4
-      ]
+      ],
+      "important": true
     },
     {
       "id": "L01-008",
@@ -280,7 +282,8 @@
         "Disk capacity doubles every 6 months",
         "The price of a CPU halves every year"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L01-022",
@@ -302,7 +305,8 @@
         "Moore's law has completely stopped",
         "Memory has become more expensive than disks"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L01-024",
@@ -330,7 +334,8 @@
         "Unused data centers",
         "Chips that fail silently"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L01-026",
@@ -374,7 +379,8 @@
       "answer": 5.26,
       "tolerance": 0.02,
       "unit": "x",
-      "explanation": "Speedup = 1 / ((1 - P) + P/N) = 1 / (0.1 + 0.09) = 1 / 0.19 = 5.26."
+      "explanation": "Speedup = 1 / ((1 - P) + P/N) = 1 / (0.1 + 0.09) = 1 / 0.19 = 5.26.",
+      "important": true
     },
     {
       "id": "L01-030",
@@ -384,7 +390,8 @@
       "answer": 20.0,
       "tolerance": 0.01,
       "unit": "x",
-      "explanation": "Maximum speedup = 1 / (1 - P) = 1 / 0.05 = 20."
+      "explanation": "Maximum speedup = 1 / (1 - P) = 1 / 0.05 = 20.",
+      "important": true
     },
     {
       "id": "L01-031",
@@ -489,7 +496,8 @@
       "type": "short",
       "topic": "1.6 Scaling up vs. scaling out",
       "question": "Explain the difference between scaling up and scaling out.",
-      "answer": "Scaling up means buying a more powerful single computer (more cores, memory, disks). Scaling out means splitting the work over many cheaper, less powerful machines. Big Data Platforms scale out."
+      "answer": "Scaling up means buying a more powerful single computer (more cores, memory, disks). Scaling out means splitting the work over many cheaper, less powerful machines. Big Data Platforms scale out.",
+      "important": true
     },
     {
       "id": "L01-041",
@@ -525,7 +533,8 @@
         "10 us",
         "10 ms"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L01-044",
@@ -539,7 +548,8 @@
         "10 ms",
         "150 ms"
       ],
-      "answer": 2
+      "answer": 2,
+      "important": true
     },
     {
       "id": "L01-045",
@@ -581,7 +591,8 @@
       "answer": 0.91,
       "tolerance": 0.15,
       "unit": "failures/day",
-      "explanation": "30 years = about 10,950 days. 10,000 / 10,950 = 0.91, so about one failure per day."
+      "explanation": "30 years = about 10,950 days. 10,000 / 10,950 = 0.91, so about one failure per day.",
+      "important": true
     },
     {
       "id": "L01-049",
@@ -743,7 +754,8 @@
         "Big data needs disk parallelism (2 TB: 5.5 h on one disk vs < 4 min on 100 disks).",
         "Scaling out brings many failures (about one server per day in a 10,000 node WSC) and complex software, solved by fault tolerant Big Data Platforms (MapReduce, Spark, HDFS)."
       ],
-      "ref": "1.4 Hardware trends, 1.5 Amdahl's Law, 1.6 Scaling up vs. scaling out, 1.9 Failures, 1.11 Disk parallelism"
+      "ref": "1.4 Hardware trends, 1.5 Amdahl's Law, 1.6 Scaling up vs. scaling out, 1.9 Failures, 1.11 Disk parallelism",
+      "important": true
     },
     {
       "id": "L01-063",
@@ -768,7 +780,8 @@
         "3 service models: SaaS (ready app, Gmail), PaaS (deploy own code, App Engine/Heroku), IaaS (rent VMs/storage, EC2).",
         "4 deployment models: private, community, public, hybrid."
       ],
-      "ref": "1.1 What is Cloud Computing? The NIST definition"
+      "ref": "1.1 What is Cloud Computing? The NIST definition",
+      "important": true
     }
   ]
 }

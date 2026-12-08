@@ -11,7 +11,8 @@
       "answer": 2.14,
       "tolerance": 0.02,
       "unit": "years",
-      "explanation": "K = 64/4 = 16 disks. One disk: 300,000 h = 34.224 years. Array failure rate = 16/34.224 = 0.4675 per year, so MTTF = 1/0.4675 = 2.14 years (= 34.224/16)."
+      "explanation": "K = 64/4 = 16 disks. One disk: 300,000 h = 34.224 years. Array failure rate = 16/34.224 = 0.4675 per year, so MTTF = 1/0.4675 = 2.14 years (= 34.224/16).",
+      "important": true
     },
     {
       "id": "L05-002",
@@ -63,7 +64,8 @@
       "answer": 0.128,
       "tolerance": 0.02,
       "unit": "UREs",
-      "explanation": "16 x 10^12 bytes x 8 = 1.28 x 10^14 bits; 1.28 x 10^14 / 10^15 = 0.128."
+      "explanation": "16 x 10^12 bytes x 8 = 1.28 x 10^14 bits; 1.28 x 10^14 / 10^15 = 0.128.",
+      "important": true
     },
     {
       "id": "L05-007",
@@ -100,7 +102,8 @@
       "type": "short",
       "topic": "5.2 Calculation 2: UREs during a RAID 5 rebuild (exam-style!)",
       "question": "What does an expected value of 0.128 UREs during a RAID 5 rebuild mean in practice?",
-      "answer": "There is roughly a 12-13% chance that the rebuild hits an unreadable block. In RAID 5 a URE during rebuild means the rebuild fails (data loss), so larger arrays should use RAID 6."
+      "answer": "There is roughly a 12-13% chance that the rebuild hits an unreadable block. In RAID 5 a URE during rebuild means the rebuild fails (data loss), so larger arrays should use RAID 6.",
+      "important": true
     },
     {
       "id": "L05-011",
@@ -156,7 +159,8 @@
         "One block of many pages (e.g. 128 KB)",
         "The whole chip"
       ],
-      "answer": 2
+      "answer": 2,
+      "important": true
     },
     {
       "id": "L05-015",
@@ -256,7 +260,8 @@
       "type": "short",
       "topic": "5.3 Storage technologies in the cloud",
       "question": "Why are SSD writes slower and more complex than reads?",
-      "answer": "A page write can only flip bits in one direction; to rewrite, the whole block (many pages) must be erased first, and the live data in that block must be copied elsewhere. Erase cycles are also limited."
+      "answer": "A page write can only flip bits in one direction; to rewrite, the whole block (many pages) must be erased first, and the live data in that block must be copied elsewhere. Erase cycles are also limited.",
+      "important": true
     },
     {
       "id": "L05-023",
@@ -294,7 +299,8 @@
         "Disk < Flash < RAM",
         "RAM < Disk < Flash"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L05-027",
@@ -308,7 +314,8 @@
         "Hard disk",
         "Tape"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L05-028",
@@ -322,7 +329,8 @@
         "Hard disk",
         "CPU cache"
       ],
-      "answer": 2
+      "answer": 2,
+      "important": true
     },
     {
       "id": "L05-029",
@@ -336,7 +344,8 @@
         "Tape",
         "L1 cache"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L05-030",
@@ -401,7 +410,8 @@
         "SSD is Tape",
         "CPU is Dead"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L05-036",
@@ -440,7 +450,8 @@
       "answer": 100099.0,
       "tolerance": 0.01,
       "unit": "ns",
-      "explanation": "0.99 x 100 + 0.01 x 10,000,000 = 99 + 100,000 = 100,099 ns - about 1000x worse than pure RAM."
+      "explanation": "0.99 x 100 + 0.01 x 10,000,000 = 99 + 100,000 = 100,099 ns - about 1000x worse than pure RAM.",
+      "important": true
     },
     {
       "id": "L05-040",
@@ -450,7 +461,8 @@
       "answer": 1099.0,
       "tolerance": 0.01,
       "unit": "ns",
-      "explanation": "99 + 1,000 = 1,099 ns, still about 10x worse than pure RAM."
+      "explanation": "99 + 1,000 = 1,099 ns, still about 10x worse than pure RAM.",
+      "important": true
     },
     {
       "id": "L05-041",
@@ -547,7 +559,8 @@
         "(b) 16 x 10^12 x 8 = 1.28 x 10^14 bits; 1.28 x 10^14 / 10^15 = 0.128 expected UREs.",
         "Meaning: RAID 0 gets less reliable with more disks; RAID 5 rebuilds of large arrays have a real (~12%) risk of failing, so use RAID 6 or replication."
       ],
-      "ref": "5.1 RAID 0 calculation, 5.2 URE calculation"
+      "ref": "5.1 RAID 0 calculation, 5.2 URE calculation",
+      "important": true
     },
     {
       "id": "L05-049",

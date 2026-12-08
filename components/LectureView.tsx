@@ -25,12 +25,15 @@ export function LectureView({ lecture, prev, next }: { lecture: Lecture; prev: N
         <div className="mb-2 flex flex-wrap justify-between gap-2 text-sm">
           <span>
             <b>{st.answered}</b> of {st.total} answered · <span className="text-emerald-600 dark:text-emerald-400">{st.good} correct</span> ·{" "}
-            <span className="text-amber-600">{st.partly} partly</span> · <span className="text-rose-600 dark:text-rose-400">{st.bad} wrong</span> · {st.bookmarked} marked
+            <span className="text-amber-600">{st.partly} partly</span> · <span className="text-rose-600 dark:text-rose-400">{st.bad} wrong</span> · {st.bookmarked} flagged · {lecture.questions.filter((q) => q.important).length} ★
           </span>
           <span className="font-semibold">{st.answered ? `Score ${st.score}%` : "Not started"}</span>
         </div>
         <ProgressBar total={st.total} good={st.good} partly={st.partly} bad={st.bad} />
         <div className="mt-4 flex flex-wrap gap-2">
+          <Link href={`/cheatsheet/#lecture-${lecture.lecture}`} className="btn-secondary">
+            Cheat sheet for this lecture
+          </Link>
           <ConfirmButton label="Reset this lecture's answers" confirmLabel="Yes, reset answers" onConfirm={() => resetQuestions(ids)} />
           <ConfirmButton label="Reset answers and marks" confirmLabel="Yes, reset everything here" onConfirm={() => resetQuestions(ids, true)} />
         </div>

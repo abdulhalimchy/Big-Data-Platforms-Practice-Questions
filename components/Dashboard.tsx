@@ -49,13 +49,31 @@ export function Dashboard({ items }: { items: Item[] }) {
               Start a mixed quiz
             </Link>
             <Link href="/review/" className="btn-secondary">
-              Review marked ({total.bookmarked}) & wrong ({total.bad + total.partly})
+              Review flagged ({total.bookmarked}) & wrong ({total.bad + total.partly})
             </Link>
             <span className="ml-auto">
               <ConfirmButton label="Reset all progress" confirmLabel="Yes, delete all progress" onConfirm={resetAll} />
             </span>
           </div>
         </div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-3">
+        <Link href="/important/" className="card group p-5 transition hover:border-amber-500 hover:shadow-md">
+          <p className="mb-1 text-2xl text-amber-500">★</p>
+          <h3 className="font-semibold group-hover:text-amber-700">Most important questions</h3>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">About 14 key questions per lecture. Start here if time is short.</p>
+        </Link>
+        <Link href="/written/" className="card group p-5 transition hover:border-teal-500 hover:shadow-md">
+          <p className="mb-1 text-2xl text-teal-600">✎</p>
+          <h3 className="font-semibold group-hover:text-teal-800 dark:group-hover:text-teal-300">Written practice</h3>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Short-answer and essay questions per lecture, with a read-through mode.</p>
+        </Link>
+        <Link href="/cheatsheet/" className="card group p-5 transition hover:border-blue-500 hover:shadow-md">
+          <p className="mb-1 text-2xl text-blue-600">▤</p>
+          <h3 className="font-semibold group-hover:text-blue-800 dark:group-hover:text-blue-300">Cheat sheet</h3>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Key facts, formulas and answers to the ★ questions. Printable.</p>
+        </Link>
       </section>
 
       <section>
@@ -97,7 +115,8 @@ export function Dashboard({ items }: { items: Item[] }) {
           </li>
           <li>Quizzes are checked automatically. Whether you are right or wrong, you see the correct answer, an explanation and the lecture section to read.</li>
           <li>For short answers and essays, write your answer, reveal the model answer, then rate yourself: Got it, Partly or Missed it.</li>
-          <li>Use the ☆ star to mark any question for later review.</li>
+          <li>★ marks the most important questions. Practise them on the Most important page or filter for them on any lecture.</li>
+          <li>Use the flag (Mark for review) on any question to collect it on the Review page.</li>
           <li>Progress is saved automatically in this browser. Reset one lecture on its page, or everything with &quot;Reset all progress&quot;.</li>
         </ul>
       </section>

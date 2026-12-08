@@ -1,6 +1,7 @@
 // All question data lives in this folder as one JSON file per lecture.
 // To add or edit questions, change the JSON files (keep each "id" unique).
-import type { Lecture } from "@/lib/types";
+import type { CheatSheetEntry, Lecture } from "@/lib/types";
+import cheatsheetRaw from "./cheatsheet.json";
 import l01 from "./lecture-01.json";
 import l02 from "./lecture-02.json";
 import l03 from "./lecture-03.json";
@@ -25,3 +26,10 @@ export function getLecture(n: number): Lecture | undefined {
 }
 
 export const allQuestions = lectures.flatMap((l) => l.questions);
+
+/** Key facts and formulas per lecture (data/cheatsheet.json) */
+export const cheatsheet = cheatsheetRaw as Record<string, CheatSheetEntry>;
+
+export const importantQuestions = allQuestions.filter((q) => q.important);
+
+export const writtenQuestions = allQuestions.filter((q) => q.type === "short" || q.type === "essay");

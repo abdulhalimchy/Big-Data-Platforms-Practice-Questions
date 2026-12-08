@@ -85,7 +85,8 @@
         "Because side effects are not allowed in Java",
         "To save memory"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L02-007",
@@ -217,7 +218,8 @@
       "type": "short",
       "topic": "2.4 Word count example (classic, learn it!)",
       "question": "Show the map, shuffle and reduce outputs for word count on the input \"a b a\".",
-      "answer": "Map: (a,1) (b,1) (a,1). Shuffle: (a,(1,1)) (b,(1)). Reduce: (a,2) (b,1)."
+      "answer": "Map: (a,1) (b,1) (a,1). Shuffle: (a,(1,1)) (b,(1)). Reduce: (a,2) (b,1).",
+      "important": true
     },
     {
       "id": "L02-019",
@@ -284,7 +286,8 @@
         "A replicated disk array",
         "A key-value store with transactions"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L02-024",
@@ -298,7 +301,8 @@
         "It cannot; the job fails",
         "From the driver's memory"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L02-025",
@@ -404,7 +408,8 @@
         "flatMap sorts the data, map does not",
         "There is no difference"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L02-033",
@@ -421,7 +426,8 @@
       "answer": [
         0,
         1
-      ]
+      ],
+      "important": true
     },
     {
       "id": "L02-034",
@@ -478,7 +484,8 @@
         1,
         2,
         5
-      ]
+      ],
+      "important": true
     },
     {
       "id": "L02-038",
@@ -501,7 +508,8 @@
         2,
         4,
         6
-      ]
+      ],
+      "important": true
     },
     {
       "id": "L02-039",
@@ -509,7 +517,8 @@
       "topic": "2.8 Transformations vs. Actions (very important)",
       "question": "reduceByKey is an action and reduce is a transformation.",
       "answer": false,
-      "explanation": "The other way round: reduceByKey is a transformation (returns an RDD), reduce is an action (returns one value)."
+      "explanation": "The other way round: reduceByKey is a transformation (returns an RDD), reduce is an action (returns one value).",
+      "important": true
     },
     {
       "id": "L02-040",
@@ -602,7 +611,8 @@
         "union",
         "groupByKey on data not partitioned by key"
       ],
-      "answer": 3
+      "answer": 3,
+      "important": true
     },
     {
       "id": "L02-048",
@@ -624,7 +634,8 @@
         "One stage per machine",
         "Randomly"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L02-050",
@@ -694,7 +705,8 @@
         "Performance: Spark keeps data in memory and is much faster for iterative algorithms (claims up to 100x/10x; independent 2.5-5x CPU-bound), MapReduce may still sort faster on disks.",
         "Spark adds libraries: SQL, MLlib, Streaming, GraphX."
       ],
-      "ref": "2.1-2.2 MapReduce, 2.5 Why Spark?, 2.6 RDDs, 2.11 Spark extensions"
+      "ref": "2.1-2.2 MapReduce, 2.5 Why Spark?, 2.6 RDDs, 2.11 Spark extensions",
+      "important": true
     },
     {
       "id": "L02-055",
@@ -708,7 +720,8 @@
         "The DAG scheduler cuts the graph into stages at shuffles; each stage has one task per partition run by executors.",
         "Minimising shuffles is key for performance."
       ],
-      "ref": "2.8 Transformations vs. Actions, 2.10 Lineage, narrow and wide dependencies"
+      "ref": "2.8 Transformations vs. Actions, 2.10 Lineage, narrow and wide dependencies",
+      "important": true
     },
     {
       "id": "L02-056",

@@ -90,7 +90,8 @@
         "DataFrames do not use partitions",
         "RDDs cannot run in parallel"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L03-008",
@@ -155,7 +156,8 @@
         "They only work in Scala",
         "They are lost when the driver exits"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L03-014",
@@ -179,7 +181,8 @@
         "An error message always",
         "A random value"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L03-016",
@@ -274,7 +277,8 @@
       "answer": 10000.0,
       "tolerance": 0.0,
       "unit": "transfers",
-      "explanation": "M x R = 200 x 50 = 10,000."
+      "explanation": "M x R = 200 x 50 = 10,000.",
+      "important": true
     },
     {
       "id": "L03-024",
@@ -345,7 +349,8 @@
       "type": "short",
       "topic": "3.6 MapReduce phases in detail",
       "question": "List the six phases of a MapReduce job.",
-      "answer": "(1) Master (Job Tracker) coordinates. (2) It starts M map and R reduce workers. (3) Map workers read 64-128 MB splits and produce (key, value) pairs. (4) Map outputs are flushed to local disk in R partitions by key hash. (5) Shuffle: M x R transfers to reducers, which sort and group by key. (6) Reduce writes one output file per reducer."
+      "answer": "(1) Master (Job Tracker) coordinates. (2) It starts M map and R reduce workers. (3) Map workers read 64-128 MB splits and produce (key, value) pairs. (4) Map outputs are flushed to local disk in R partitions by key hash. (5) Shuffle: M x R transfers to reducers, which sort and group by key. (6) Reduce writes one output file per reducer.",
+      "important": true
     },
     {
       "id": "L03-030",
@@ -373,7 +378,8 @@
         "Only when there is one reducer",
         "Only for text data"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L03-032",
@@ -456,7 +462,8 @@
         "3",
         "5"
       ],
-      "answer": 2
+      "answer": 2,
+      "important": true
     },
     {
       "id": "L03-039",
@@ -470,7 +477,8 @@
         "128 MB",
         "10 GB"
       ],
-      "answer": 2
+      "answer": 2,
+      "important": true
     },
     {
       "id": "L03-040",
@@ -484,7 +492,8 @@
         "The Job Tracker",
         "Zookeeper"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L03-041",
@@ -498,7 +507,8 @@
         "All in the same rack",
         "In three different datacenters"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L03-042",
@@ -514,7 +524,8 @@
       "topic": "3.9 HDFS - Hadoop Distributed File System",
       "question": "HDFS Federation solves the NameNode fault tolerance problem.",
       "answer": false,
-      "explanation": "Federation splits the namespace over several NameNodes for scalability, not fault tolerance."
+      "explanation": "Federation splits the namespace over several NameNodes for scalability, not fault tolerance.",
+      "important": true
     },
     {
       "id": "L03-044",
@@ -644,7 +655,8 @@
         "Write once read many, not POSIX; built for large files and high bandwidth batch access.",
         "Weakness: single NameNode is a scalability limit (~10,000 clients for write-only workloads) and a single point of failure; Federation helps scalability only."
       ],
-      "ref": "3.9 HDFS - Hadoop Distributed File System"
+      "ref": "3.9 HDFS - Hadoop Distributed File System",
+      "important": true
     },
     {
       "id": "L03-055",
@@ -658,7 +670,8 @@
         "Combiners (map-side reduce) shrink shuffle data when reduce is associative and commutative.",
         "A custom partitioner can implement a distributed sort; generating little shuffle data is key for speed."
       ],
-      "ref": "3.6 MapReduce phases in detail, 3.7 Combiners"
+      "ref": "3.6 MapReduce phases in detail, 3.7 Combiners",
+      "important": true
     },
     {
       "id": "L03-056",

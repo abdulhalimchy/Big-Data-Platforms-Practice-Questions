@@ -59,7 +59,8 @@
         "Extensible record stores",
         "Scalable relational systems"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L07-005",
@@ -73,7 +74,8 @@
         "Extensible record stores",
         "Scalable relational systems"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L07-006",
@@ -87,7 +89,8 @@
         "Extensible record stores (\"BigTable clones\")",
         "Scalable relational systems"
       ],
-      "answer": 2
+      "answer": 2,
+      "important": true
     },
     {
       "id": "L07-007",
@@ -101,7 +104,8 @@
         "Extensible record stores",
         "Scalable relational systems (distributed databases)"
       ],
-      "answer": 3
+      "answer": 3,
+      "important": true
     },
     {
       "id": "L07-008",
@@ -170,7 +174,8 @@
       "type": "short",
       "topic": "7.2 Four groups of datastores",
       "question": "Name the four groups of cloud datastores and one example of each.",
-      "answer": "Key-value stores (Redis, Riak), document stores (MongoDB, CouchDB), extensible record stores (BigTable, HBase) and scalable relational systems (MySQL Cluster, VoltDB, Oracle RAC)."
+      "answer": "Key-value stores (Redis, Riak), document stores (MongoDB, CouchDB), extensible record stores (BigTable, HBase) and scalable relational systems (MySQL Cluster, VoltDB, Oracle RAC).",
+      "important": true
     },
     {
       "id": "L07-014",
@@ -184,7 +189,8 @@
         "Basic ACID Storage Engine",
         "Bounded Availability, Strong Eventual"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L07-015",
@@ -308,7 +314,8 @@
         "Until all replicas reply",
         "No waiting at all"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L07-024",
@@ -396,7 +403,8 @@
         "The item is definitely in the set",
         "The filter is corrupt"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L07-031",
@@ -418,7 +426,8 @@
       "topic": "7.8 How a Bloom filter works",
       "question": "A Bloom filter can give false negatives.",
       "answer": false,
-      "explanation": "Bits are never reset, so an inserted item always finds all its bits set."
+      "explanation": "Bits are never reset, so an inserted item always finds all its bits set.",
+      "important": true
     },
     {
       "id": "L07-033",
@@ -446,14 +455,16 @@
         "The filter crashes",
         "A false negative"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L07-035",
       "type": "short",
       "topic": "7.8 How a Bloom filter works",
       "question": "Can a Bloom filter give a false negative? Why or why not?",
-      "answer": "No. Inserting an item sets all its k bits to 1 and bits are never reset, so a lookup of an inserted item always finds all bits set. Only false positives are possible."
+      "answer": "No. Inserting an item sets all its k bits to 1 and bits are never reset, so a lookup of an inserted item always finds all bits set. Only false positives are possible.",
+      "important": true
     },
     {
       "id": "L07-036",
@@ -495,7 +506,8 @@
         "k = m x n",
         "k = log2(m)"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L07-039",
@@ -519,7 +531,8 @@
       "answer": 7.0,
       "tolerance": 0.0,
       "unit": "hash functions",
-      "explanation": "m = 100,663,296 bits, n = 10^7; k = 10.066 x 0.693 = 6.98 -> 7."
+      "explanation": "m = 100,663,296 bits, n = 10^7; k = 10.066 x 0.693 = 6.98 -> 7.",
+      "important": true
     },
     {
       "id": "L07-041",
@@ -529,7 +542,8 @@
       "answer": 0.8,
       "tolerance": 0.06,
       "unit": "%",
-      "explanation": "kn/m = 0.695; e^-0.695 = 0.499; (1 - 0.499)^7 = 0.501^7 = 0.008 = 0.8%."
+      "explanation": "kn/m = 0.695; e^-0.695 = 0.499; (1 - 0.499)^7 = 0.501^7 = 0.008 = 0.8%.",
+      "important": true
     },
     {
       "id": "L07-042",
@@ -590,7 +604,8 @@
         "Concatenation",
         "They cannot be combined"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L07-048",
@@ -660,7 +675,8 @@
         "Larger m reduces false positives; k too small = collisions, k too large = array fills and slower.",
         "k_opt = (m/n) ln 2; p = (1 - e^(-kn/m))^k. Example: 12 MB, 10M URLs -> k = 7, p = 0.8% vs 238 MB hash table."
       ],
-      "ref": "7.8 How a Bloom filter works, 7.9 Choosing m and k"
+      "ref": "7.8 How a Bloom filter works, 7.9 Choosing m and k",
+      "important": true
     },
     {
       "id": "L07-054",

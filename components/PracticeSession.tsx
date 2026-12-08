@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { AnswerRecord, Question } from "@/lib/types";
 import { computeStats, isBad, recordAnswer, toggleBookmark, useProgress } from "@/lib/progress";
 import { QuestionCard } from "./QuestionCard";
-import { ProgressBar, RESULT_STYLE, StarIcon } from "./ui";
+import { FlagIcon, ProgressBar, RESULT_STYLE, StarIcon } from "./ui";
 
 interface Props {
   title: string;
@@ -137,11 +137,12 @@ export function PracticeSession({ title, questions, fresh, showLecture, onExit, 
                   key={x.id}
                   type="button"
                   onClick={() => go(i)}
-                  title={`Question ${i + 1}${r ? ` - ${r.result}` : ""}${marked ? " (marked)" : ""}`}
+                  title={`Question ${i + 1}${r ? ` - ${r.result}` : ""}${x.important ? " (most important)" : ""}${marked ? " (marked for review)" : ""}`}
                   className={`relative h-8 w-8 rounded-md border text-xs font-semibold transition ${r ? RESULT_STYLE[r.result] : "border-slate-300 bg-white text-slate-600 hover:border-teal-500 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300"} ${i === index ? "ring-2 ring-teal-600 ring-offset-1 dark:ring-offset-slate-950" : ""}`}
                 >
                   {i + 1}
-                  {marked && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-400 ring-1 ring-white dark:ring-slate-900" />}
+                  {marked && <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-rose-500 ring-1 ring-white dark:ring-slate-900" />}
+                  {x.important && <span className="absolute -bottom-1.5 -left-1 text-[10px] leading-none text-amber-500">★</span>}
                 </button>
               );
             })}
@@ -179,9 +180,17 @@ export function PracticeSession({ title, questions, fresh, showLecture, onExit, 
         </div>
       </div>
       <p className="hidden text-center text-xs text-slate-400 sm:block">
-        ← → to move between questions · <StarInline /> marks a question for review
+        ← → to move between questions · <FlagInline /> marks a question for review · <StarInline /> = most important
       </p>
     </div>
+  );
+}
+
+function FlagInline() {
+  return (
+    <span className="inline-block translate-y-0.5 text-rose-500">
+      <FlagIcon filled className="h-3.5 w-3.5" />
+    </span>
   );
 }
 

@@ -29,7 +29,8 @@
         "Apache Kafka",
         "OpenStack Compute"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L10-003",
@@ -43,7 +44,8 @@
         "Zookeeper",
         "HBase"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L10-004",
@@ -108,7 +110,8 @@
         1,
         2,
         3
-      ]
+      ],
+      "important": true
     },
     {
       "id": "L10-009",
@@ -144,7 +147,8 @@
         "A POSIX file system",
         "A WORM distributed file system"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L10-012",
@@ -186,7 +190,8 @@
         "Network block devices",
         "POSIX file systems"
       ],
-      "answer": 1
+      "answer": 1,
+      "important": true
     },
     {
       "id": "L10-015",
@@ -287,7 +292,8 @@
         "It has no replication",
         "It is a single server"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L10-023",
@@ -371,7 +377,8 @@
       "type": "short",
       "topic": "10.5 Data warehouse and Delta Lake",
       "question": "What are the bronze, silver and gold layers of a data warehouse?",
-      "answer": "Bronze: raw ingested data with history. Silver: filtered, cleaned and augmented data. Gold: business-level aggregates and ML features."
+      "answer": "Bronze: raw ingested data with history. Silver: filtered, cleaned and augmented data. Gold: business-level aggregates and ML features.",
+      "important": true
     },
     {
       "id": "L10-030",
@@ -419,7 +426,8 @@
         "All writes go to Zookeeper",
         "It uses last write wins"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L10-033",
@@ -476,7 +484,8 @@
         "Serving layer",
         "Cache layer"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L10-038",
@@ -490,7 +499,8 @@
         "Replaces the batch layer",
         "Only serves queries"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L10-039",
@@ -504,7 +514,8 @@
         "never; always",
         "twice; once"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L10-040",
@@ -537,7 +548,8 @@
       "type": "short",
       "topic": "10.7 The Lambda architecture",
       "question": "What are the three layers of the Lambda architecture?",
-      "answer": "Batch layer (exact, high latency, master dataset, CP), speed layer (approximate, low latency, recent data, AP) and serving layer (serves batch and real-time views to queries)."
+      "answer": "Batch layer (exact, high latency, master dataset, CP), speed layer (approximate, low latency, recent data, AP) and serving layer (serves batch and real-time views to queries).",
+      "important": true
     },
     {
       "id": "L10-043",
@@ -551,7 +563,8 @@
         "reduceByKey()",
         "bloomFilter()"
       ],
-      "answer": 0
+      "answer": 0,
+      "important": true
     },
     {
       "id": "L10-044",
@@ -630,7 +643,8 @@
         "Approximations overwritten by batch results -> eventual accuracy.",
         "Newer fault tolerant streaming frameworks (Flink, Structured Streaming) reduce the need for Lambda."
       ],
-      "ref": "10.7 The Lambda architecture"
+      "ref": "10.7 The Lambda architecture",
+      "important": true
     },
     {
       "id": "L10-050",
